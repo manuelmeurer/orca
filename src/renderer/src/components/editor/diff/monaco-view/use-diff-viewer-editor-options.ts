@@ -33,6 +33,7 @@ export function useDiffViewerEditorOptions(
       readOnly: !editable,
       originalEditable: false,
       renderSideBySide: sideBySide,
+      renderIndicators: false,
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
       ...PLUGIN_SYNTAX_EDITOR_OPTIONS,
