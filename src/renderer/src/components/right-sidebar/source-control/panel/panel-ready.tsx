@@ -4,6 +4,7 @@ import {
   shouldShowSourceControlCompareUnavailableCard,
   SourceControlHeaderToolbar
 } from './header-toolbar'
+import { SOURCE_CONTROL_ACTION_CHROME_VISIBLE } from './action-chrome'
 import { SourceControlNotesShelf } from '../notes/notes-shelf'
 import { SourceControlPanelContent } from './panel-content'
 import { SourceControlPanelDialogs } from './panel-dialogs'
@@ -138,52 +139,54 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
         }
         onKeyDown={handleSourceControlKeyDown}
       >
-        <SourceControlHeaderToolbar
-          headControl={
-            gitIdentityDisplay?.kind === 'branch' ? (
-              <SourceControlBranchPicker model={model} />
-            ) : undefined
-          }
-          {...filter}
-          visibleCreatePrHeaderAction={visibleCreatePrHeaderAction}
-          hostedReview={hostedReview}
-          onCreatePrHeaderClick={handleCreatePrHeaderClick}
-          onOpenHostedReviewInChecks={openHostedReviewInChecks}
-          suppressedGitHubPRNumber={
-            suppressedGitHubPRState?.status === 'matched' ? suppressedGitHubPRState.number : null
-          }
-          onRelinkSuppressedGitHubPR={handleRelinkSuppressedGitHubPR}
-          panelActions={panelActions}
-          onRefreshBranchCompare={panelActions.onRefreshBranchCompare}
-          branchSummary={branchSummary}
-          branchLineTotal={branchLineTotal}
-          compareBaseRef={compareBaseRef}
-          headDisplay={gitIdentityDisplay}
-          operationRow={
-            model.conflictOperation === 'unknown' ? null : (
-              <SourceControlOperationRow model={model} worktreeId={currentWorktreeId} />
-            )
-          }
-          compareFailureShownBelow={
-            model.changeScope.kind === 'all' &&
-            shouldShowSourceControlCompareUnavailableCard(
-              branchSummary,
-              model.hasUncommittedEntries,
-              model.branchEntries.length > 0,
-              Boolean(model.normalizedFilter)
-            )
-          }
-          graphControl={
-            isGitHistoryVisible ? (
-              <GitGraphOpenButton
-                worktreeId={currentWorktreeId}
-                support={graphSupport}
-                onOpen={openGraph}
-              />
-            ) : null
-          }
-          toolsInFileListHeader={isGitHistoryVisible}
-        />
+        {SOURCE_CONTROL_ACTION_CHROME_VISIBLE && (
+          <SourceControlHeaderToolbar
+            headControl={
+              gitIdentityDisplay?.kind === 'branch' ? (
+                <SourceControlBranchPicker model={model} />
+              ) : undefined
+            }
+            {...filter}
+            visibleCreatePrHeaderAction={visibleCreatePrHeaderAction}
+            hostedReview={hostedReview}
+            onCreatePrHeaderClick={handleCreatePrHeaderClick}
+            onOpenHostedReviewInChecks={openHostedReviewInChecks}
+            suppressedGitHubPRNumber={
+              suppressedGitHubPRState?.status === 'matched' ? suppressedGitHubPRState.number : null
+            }
+            onRelinkSuppressedGitHubPR={handleRelinkSuppressedGitHubPR}
+            panelActions={panelActions}
+            onRefreshBranchCompare={panelActions.onRefreshBranchCompare}
+            branchSummary={branchSummary}
+            branchLineTotal={branchLineTotal}
+            compareBaseRef={compareBaseRef}
+            headDisplay={gitIdentityDisplay}
+            operationRow={
+              model.conflictOperation === 'unknown' ? null : (
+                <SourceControlOperationRow model={model} worktreeId={currentWorktreeId} />
+              )
+            }
+            compareFailureShownBelow={
+              model.changeScope.kind === 'all' &&
+              shouldShowSourceControlCompareUnavailableCard(
+                branchSummary,
+                model.hasUncommittedEntries,
+                model.branchEntries.length > 0,
+                Boolean(model.normalizedFilter)
+              )
+            }
+            graphControl={
+              isGitHistoryVisible ? (
+                <GitGraphOpenButton
+                  worktreeId={currentWorktreeId}
+                  support={graphSupport}
+                  onOpen={openGraph}
+                />
+              ) : null
+            }
+            toolsInFileListHeader={isGitHistoryVisible}
+          />
+        )}
 
         <Collapse
           open={Boolean(activeWorktreeId && worktreePath && diffCommentCount > 0)}
