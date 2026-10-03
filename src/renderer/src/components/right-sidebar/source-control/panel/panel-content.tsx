@@ -8,6 +8,7 @@ import { SourceControlContentStatus, SourceControlFilterFeedback } from '../list
 import { SourceControlUncommittedSections } from '../listing/uncommitted-sections'
 import { getWorkingTreeAbsentPaths } from '../listing/working-tree-absent-paths'
 import { CompareUnavailable } from '../sync/compare-summary'
+import { SOURCE_CONTROL_ACTION_CHROME_VISIBLE } from './action-chrome'
 import { SourceControlCommitSurface } from './commit-surface'
 import { SourceControlForkPushNotice } from './fork-push-notice'
 import type { SourceControlPanelReadyProps } from './panel-props'
@@ -114,6 +115,7 @@ export function SourceControlPanelContent({
     stickyFilterActive
   )
   const commitSurfaceShown =
+    SOURCE_CONTROL_ACTION_CHROME_VISIBLE &&
     scopeKind !== 'commit' &&
     shouldRenderCommitArea(unresolvedConflicts.length, conflictOperation, recovery.supported)
   const showGenericEmptyState =
