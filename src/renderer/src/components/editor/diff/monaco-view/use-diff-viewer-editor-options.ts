@@ -40,6 +40,8 @@ export function useDiffViewerEditorOptions(
       ...buildDiffEditorHideUnchangedOptions(diffCollapseUnchangedRegions),
       automaticLayout: true,
       renderOverviewRuler: true,
+      // The diff overview already maps changes; hide the modified editor's ruler.
+      overviewRulerLanes: 0,
       scrollbar: diffEditorScrollbarOptions,
       padding: MONACO_TOP_PADDING,
       find: monacoFindOptions,
