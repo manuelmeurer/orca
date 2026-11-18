@@ -157,16 +157,12 @@ function parseReleaseEntry(
   }
 }
 
-// REST exposes older builds the short Atom feed omits; use only for explicit picker requests and update-delay gaps.
-async function fetchReleaseBuildsPage(
-  channel: ReleaseChannel,
-  platform: NodeJS.Platform,
+/** One page of a repo's GitHub releases, newest first, preferring gh auth over the shared per-IP quota. */
+export async function fetchReleaseListPage(
+  repo: string,
   page: ReleasePage,
-  budget?: AbortSignal,
-  arch: string | undefined = platform === process.platform ? process.arch : undefined,
-  requiredAsset?: string
-): Promise<{ builds: ReleaseBuild[]; isLastPage: boolean }> {
-  const repo = getReleaseRepoForChannel(channel)
+  budget?: AbortSignal
+): Promise<{ res: Response; signedIn: boolean }> {
   // Skip a known-exhausted token bucket and try the separate per-IP quota.
   const credential = await resolveReleaseApiToken()
   const tokenBucketBlocked =
@@ -188,6 +184,20 @@ async function fetchReleaseBuildsPage(
     }
     res = await fetchReleases(repo, null, page, budget)
   }
+  return { res, signedIn }
+}
+
+// REST exposes older builds the short Atom feed omits; use only for explicit picker requests and update-delay gaps.
+async function fetchReleaseBuildsPage(
+  channel: ReleaseChannel,
+  platform: NodeJS.Platform,
+  page: ReleasePage,
+  budget?: AbortSignal,
+  arch: string | undefined = platform === process.platform ? process.arch : undefined,
+  requiredAsset?: string
+): Promise<{ builds: ReleaseBuild[]; isLastPage: boolean }> {
+  const repo = getReleaseRepoForChannel(channel)
+  const { res, signedIn } = await fetchReleaseListPage(repo, page, budget)
   if (!res.ok) {
     throw releaseListError(res, repo, channel, signedIn)
   }
