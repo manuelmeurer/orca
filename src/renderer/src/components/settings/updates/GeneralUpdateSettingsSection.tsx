@@ -26,6 +26,7 @@ import {
 } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
+import { UpdateReleaseHistoryPager } from '../../maintenance/update-card/UpdateReleaseHistoryPager'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
 import { matchesSettingsSearch } from '../search/settings-search'
@@ -193,6 +194,11 @@ export function GeneralUpdateSettingsSection({
               onDownload={handleDownload}
               onRestart={handleRestartToUpdate}
             />
+            {updateStatus.state === 'available' && updateStatus.releaseHistory ? (
+              <div className="pt-3">
+                <UpdateReleaseHistoryPager history={updateStatus.releaseHistory} />
+              </div>
+            ) : null}
           </SearchableSetting>
           <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
           {showUpdateDelay ? <UpdateDelaySetting forceVisible={showAllRows} /> : null}

@@ -7,6 +7,7 @@ import {
 import { compareVersions } from './releases/updater-fallback'
 import { updateInfoDaemonProtocolError } from './releases/updater-daemon-protocol-hold'
 import { fetchChangelog } from './releases/updater-changelog'
+import { fetchReleaseHistory } from './releases/updater-release-history'
 import { getUnsupportedSystemUpdate } from './releases/updater-system-requirement'
 import type { UpdaterHandlerContext } from './updater-handler-context'
 import { recordUpdaterLifecycle } from './updater-lifecycle-diagnostics'
@@ -150,14 +151,15 @@ export function registerAutoUpdaterHandlers({
     void (async () => {
       try {
         const isRoutineRelease = !isLocalBuildCheck() && !isPinnedBuildCheck()
-        const [changelog, externallyManaged] = await Promise.all([
+        const [changelog, externallyManaged, releaseHistory] = await Promise.all([
           isRoutineRelease
             ? fetchChangelog(info.version, app.getVersion()).catch(() => null)
             : Promise.resolve(null),
           isExternallyManagedLinuxInstall({
             version: info.version,
             isRoutineRelease
-          }).catch(() => false)
+          }).catch(() => false),
+          isRoutineRelease ? fetchReleaseHistory(info.version, app.getVersion()) : null
         ])
 
         if (!isActiveUpdateCheckAttempt(attemptId)) {
@@ -187,6 +189,7 @@ export function registerAutoUpdaterHandlers({
             state: 'available',
             version: info.version,
             changelog,
+            ...(releaseHistory ? { releaseHistory } : {}),
             // Tell clients this host cannot self-update before offering a download.
             ...(externallyManaged ? { externallyManaged: true } : {})
           },

@@ -198,6 +198,7 @@ export function UpdateCardStateContent({
       version={status.version}
       releaseUrl={releaseUrl}
       changelog={changelog}
+      releaseHistory={status.releaseHistory}
       prefersReducedMotion={prefersReducedMotion}
       mediaFailed={mediaFailed}
       mediaLoaded={mediaLoaded}

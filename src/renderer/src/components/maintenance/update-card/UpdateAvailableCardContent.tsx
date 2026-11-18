@@ -1,10 +1,11 @@
-import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
+import type { ChangelogData, UpdateReleaseHistory } from '#shared/updater/update-status-types'
 import { Button } from '../../ui/button'
 import { Collapse } from '../../ui/collapse'
 import { NoticeCloseButton } from '../../ui/notice-close-button'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { UpdateReleaseHistoryPager } from './UpdateReleaseHistoryPager'
 
 function isAnimatedGif(url: string | undefined): boolean {
   return typeof url === 'string' && url.toLowerCase().endsWith('.gif')
@@ -27,6 +28,7 @@ export function UpdateAvailableContent({
   version,
   releaseUrl,
   changelog,
+  releaseHistory,
   prefersReducedMotion,
   mediaFailed,
   mediaLoaded,
@@ -39,6 +41,7 @@ export function UpdateAvailableContent({
   version: string
   releaseUrl?: string
   changelog: ChangelogData | null
+  releaseHistory?: UpdateReleaseHistory
   prefersReducedMotion: boolean
   mediaFailed: boolean
   mediaLoaded: boolean
@@ -56,7 +59,11 @@ export function UpdateAvailableContent({
   const showMedia = Boolean(
     release?.mediaUrl && !mediaFailed && !(prefersReducedMotion && isAnimatedGif(release.mediaUrl))
   )
-  const effectiveReleaseUrl = release ? release.releaseNotesUrl : releaseUrl
+  const effectiveReleaseUrl = release
+    ? release.releaseNotesUrl
+    : releaseHistory
+      ? undefined
+      : releaseUrl
 
   return (
     <div className={release ? 'flex flex-col p-4' : 'flex flex-col p-3.5'}>
@@ -99,7 +106,7 @@ export function UpdateAvailableContent({
         {release ? (
           <p className="pt-3 text-sm text-muted-foreground">
             {release.description}
-            {releasesBehind !== null && releasesBehind > 1 && (
+            {!releaseHistory && releasesBehind !== null && releasesBehind > 1 && (
               <>
                 {' '}
                 <button
@@ -141,6 +148,13 @@ export function UpdateAvailableContent({
           )}
         </>
       ) : null}
+      <Collapse open={Boolean(releaseHistory)}>
+        {releaseHistory ? (
+          <div className="pt-3">
+            <UpdateReleaseHistoryPager history={releaseHistory} />
+          </div>
+        ) : null}
+      </Collapse>
       {effectiveReleaseUrl && (
         <button
           type="button"

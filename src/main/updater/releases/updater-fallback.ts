@@ -57,7 +57,8 @@ export function statusesEqual(left: UpdateStatus, right: UpdateStatus): boolean 
         left.releaseUrl === right.releaseUrl &&
         Boolean(left.externallyManaged) === Boolean(right.externallyManaged) &&
         // Changelog objects are recreated per check; dedupe by presence rather than reference.
-        Boolean(left.changelog) === Boolean(right.changelog)
+        Boolean(left.changelog) === Boolean(right.changelog) &&
+        Boolean(left.releaseHistory) === Boolean(right.releaseHistory)
       )
     case 'downloading':
       return (
