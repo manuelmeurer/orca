@@ -166,7 +166,8 @@ function getPrimaryModel(
         // A package manager owns this install, so the only useful action is another check.
         action: act(status.externallyManaged ? 'check' : 'download'),
         details: status.externallyManaged ? 'externally-managed' : null,
-        notesVersion: notesFor(status, status.version)
+        // The release-history pager below the row already links every release.
+        notesVersion: status.releaseHistory ? null : notesFor(status, status.version)
       }
     case 'downloading':
       return {
