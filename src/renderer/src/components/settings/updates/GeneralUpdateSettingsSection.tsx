@@ -1,3 +1,4 @@
+import { UpdateReleaseHistoryPager } from '../../maintenance/update-card/UpdateReleaseHistoryPager'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -161,6 +162,9 @@ export function GeneralUpdateSettingsSection({
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
         />
+        {updateStatus.state === 'available' && updateStatus.releaseHistory && (
+          <UpdateReleaseHistoryPager history={updateStatus.releaseHistory} />
+        )}
       </SearchableSetting>
       {isWebClientLocation() ? null : (
         <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
