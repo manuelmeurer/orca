@@ -151,15 +151,18 @@ export function registerAutoUpdaterHandlers({
     void (async () => {
       try {
         const isRoutineRelease = !isLocalBuildCheck() && !isPinnedBuildCheck()
-        const [changelog, externallyManaged, releaseHistory] = await Promise.all([
+        // Start the listing now; it attaches to the available status when it lands.
+        const releaseHistory = isRoutineRelease
+          ? fetchReleaseHistory(info.version, app.getVersion())
+          : null
+        const [changelog, externallyManaged] = await Promise.all([
           isRoutineRelease
             ? fetchChangelog(info.version, app.getVersion()).catch(() => null)
             : Promise.resolve(null),
           isExternallyManagedLinuxInstall({
             version: info.version,
             isRoutineRelease
-          }).catch(() => false),
-          isRoutineRelease ? fetchReleaseHistory(info.version, app.getVersion()) : null
+          }).catch(() => false)
         ])
 
         if (!isActiveUpdateCheckAttempt(attemptId)) {
@@ -189,7 +192,6 @@ export function registerAutoUpdaterHandlers({
             state: 'available',
             version: info.version,
             changelog,
-            ...(releaseHistory ? { releaseHistory } : {}),
             // Tell clients this host cannot self-update before offering a download.
             ...(externallyManaged ? { externallyManaged: true } : {})
           },
@@ -199,6 +201,18 @@ export function registerAutoUpdaterHandlers({
             backgroundCheck: !wasUserInitiated && !getUserInitiatedCheck()
           }
         )
+        void releaseHistory?.then((history) => {
+          const status = getCurrentStatus()
+          // Attach only while this offer is still shown and no newer check could be cut short.
+          if (
+            history &&
+            status.state === 'available' &&
+            status.version === info.version &&
+            getActiveUpdateCheckEventAttemptId() === null
+          ) {
+            sendStatus({ ...status, releaseHistory: history })
+          }
+        })
       } finally {
         clearUpdateAvailableEventPending(attemptId)
       }
