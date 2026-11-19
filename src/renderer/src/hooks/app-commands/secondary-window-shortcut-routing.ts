@@ -36,6 +36,7 @@ import { findPluginCommandForKeybinding } from '@/lib/plugins/commands/plugin-co
 import { runPluginCommandFromKeybinding } from '@/lib/plugins/commands/plugin-command-execution'
 import { createBareOrShiftOnlyKeybindingMatcher } from './global-keybinding-fast-path'
 import {
+  deleteCurrentWorkspaceFromShortcut,
   jumpToTabIndexFromShortcut,
   jumpToWorktreeIndexFromShortcut,
   navigateWorktreeHistoryFromShortcut,
@@ -87,6 +88,8 @@ function runWindowShortcutAction(
       return toggleQuickCommandsMenuFromShortcut()
     case 'openNewWorkspace':
       return openNewWorkspaceFromShortcut(useAppStore.getState())
+    case 'deleteCurrentWorkspace':
+      return deleteCurrentWorkspaceFromShortcut()
     case 'openWorkspaceBoard':
       return openWorkspaceBoardFromShortcut()
     case 'openTasks':
