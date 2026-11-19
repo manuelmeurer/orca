@@ -33,6 +33,7 @@ import {
 } from '../../../../shared/keybindings/window-shortcut-policy'
 import { createBareOrShiftOnlyKeybindingMatcher } from './global-keybinding-fast-path'
 import {
+  deleteCurrentWorkspaceFromShortcut,
   jumpToTabIndexFromShortcut,
   jumpToWorktreeIndexFromShortcut,
   navigateWorktreeHistoryFromShortcut,
@@ -84,6 +85,8 @@ function runWindowShortcutAction(
       return toggleQuickCommandsMenuFromShortcut()
     case 'openNewWorkspace':
       return openNewWorkspaceFromShortcut(useAppStore.getState())
+    case 'deleteCurrentWorkspace':
+      return deleteCurrentWorkspaceFromShortcut()
     case 'openWorkspaceBoard':
       return openWorkspaceBoardFromShortcut()
     case 'openTasks':

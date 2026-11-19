@@ -5,6 +5,8 @@ import { emitCmdJRowIndexJump } from '@/lib/workspace/search/palette/cmd-j-row-i
 import { getVisibleWorktreeShortcutTargets } from '@/components/sidebar/worktree-list/listing/visible-worktrees'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { focusWindowByKey } from '@/lib/workspace/ownership/window-ownership-client'
+import { deleteActiveWorkspaceFromShortcut } from '@/components/sidebar/workspace-actions/deletion/active-workspace-delete'
+import { claimWorktreeContextMenuDeleteShortcut } from '@/components/sidebar/workspace-actions/context-menu/use-worktree-context-menu-delete-shortcut'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
 import { useAppStore } from '../../store/index'
@@ -21,6 +23,13 @@ import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 
 export function toggleQuickCommandsMenuFromShortcut(): void {
   window.dispatchEvent(new CustomEvent(TOGGLE_QUICK_COMMANDS_MENU_EVENT))
+}
+
+/** An open workspace menu deletes its own row; otherwise the workspace in the main area goes. */
+export function deleteCurrentWorkspaceFromShortcut(): void {
+  if (!claimWorktreeContextMenuDeleteShortcut()) {
+    deleteActiveWorkspaceFromShortcut(useAppStore.getState())
+  }
 }
 
 export function openWorkspaceBoardFromShortcut(): void {
@@ -114,6 +123,7 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
       openNewWorkspaceFromShortcut(useAppStore.getState())
     })
   )
+  unsubs.push(window.api.ui.onDeleteCurrentWorkspace(deleteCurrentWorkspaceFromShortcut))
   if (window.api.ui.onOpenWorkspaceBoard) {
     unsubs.push(window.api.ui.onOpenWorkspaceBoard(openWorkspaceBoardFromShortcut))
   }
