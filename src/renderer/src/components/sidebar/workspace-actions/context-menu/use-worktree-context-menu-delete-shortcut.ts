@@ -15,6 +15,17 @@ function isImeCompositionEvent(event: KeyboardEvent): boolean {
   return isImeOwnedKeyboardEvent(event) || event.key === 'Process' || event.key === 'Dead'
 }
 
+let openMenuDelete: (() => void) | null = null
+
+/** Main intercepts the chord globally; an open workspace menu deletes its own row instead. */
+export function claimWorktreeContextMenuDeleteShortcut(): boolean {
+  if (!openMenuDelete) {
+    return false
+  }
+  openMenuDelete()
+  return true
+}
+
 export function shouldShowWorktreeContextMenuDeleteShortcut(args: {
   isMultiContext: boolean
   worktree: Pick<Worktree, 'isMainWorktree'>
@@ -38,6 +49,14 @@ export function useWorktreeContextMenuDeleteShortcut(args: {
       return
     }
     let dispatched = false
+    const dispatchDelete = (): void => {
+      if (dispatched) {
+        return
+      }
+      dispatched = true
+      onDeleteRef.current()
+    }
+    openMenuDelete = dispatchDelete
     const detector = new ModifierDoubleTapDetector()
     const reset = (): void => detector.reset()
     const processDoubleTap = (event: KeyboardEvent, type: 'keyDown' | 'keyUp') =>
@@ -85,11 +104,9 @@ export function useWorktreeContextMenuDeleteShortcut(args: {
       event.preventDefault()
       event.stopPropagation()
       event.stopImmediatePropagation()
-      if (event.repeat || dispatched) {
-        return
+      if (!event.repeat) {
+        dispatchDelete()
       }
-      dispatched = true
-      onDeleteRef.current()
     }
 
     const handleKeyUp = (event: KeyboardEvent): void => {
@@ -104,6 +121,9 @@ export function useWorktreeContextMenuDeleteShortcut(args: {
     addAppKeyListener('keyup', handleKeyUp, { first: true })
     window.addEventListener('blur', reset)
     return () => {
+      if (openMenuDelete === dispatchDelete) {
+        openMenuDelete = null
+      }
       removeAppKeyListener('keydown', handleKeyDown)
       removeAppKeyListener('keyup', handleKeyUp)
       window.removeEventListener('blur', reset)

@@ -4,6 +4,8 @@ import { activateTabNumberShortcut } from '@/lib/keyboard/tab-number-shortcuts'
 import { emitCmdJRowIndexJump } from '@/lib/workspace/search/palette/cmd-j-row-index-jump'
 import { getVisibleWorktreeShortcutTargets } from '@/components/sidebar/worktree-list/listing/visible-worktrees'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
+import { deleteActiveWorkspaceFromShortcut } from '@/components/sidebar/workspace-actions/deletion/active-workspace-delete'
+import { claimWorktreeContextMenuDeleteShortcut } from '@/components/sidebar/workspace-actions/context-menu/use-worktree-context-menu-delete-shortcut'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
 import { useAppStore } from '../../store/index'
@@ -32,6 +34,14 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
     window.api.ui.onOpenNewWorkspace(() => {
       const store = useAppStore.getState()
       openNewWorkspaceFromShortcut(store)
+    })
+  )
+
+  unsubs.push(
+    window.api.ui.onDeleteCurrentWorkspace(() => {
+      if (!claimWorktreeContextMenuDeleteShortcut()) {
+        deleteActiveWorkspaceFromShortcut(useAppStore.getState())
+      }
     })
   )
 
