@@ -69,6 +69,7 @@ const ACTION_CHANNELS: Partial<Record<WindowShortcutAction['type'], string>> = {
   toggleQuickOpen: 'ui:toggleQuickOpen',
   toggleQuickCommandsMenu: 'ui:toggleQuickCommandsMenu',
   openNewWorkspace: 'ui:openNewWorkspace',
+  deleteCurrentWorkspace: 'ui:deleteCurrentWorkspace',
   openWorkspaceBoard: 'ui:openWorkspaceBoard',
   openTasks: 'ui:openTasks',
   toggleAgentDashboard: 'ui:toggleAgentDashboard',
@@ -263,7 +264,11 @@ export function forwardGuestShortcutInput(
   }
   if (input.isAutoRepeat) {
     // Why: Orca claims a held chord on every repeat but acts once, so repeats never reach the page.
-    const claimsRepeat = dictates || action?.type === 'toggleLeftSidebar' || replaysInRenderer()
+    const claimsRepeat =
+      dictates ||
+      action?.type === 'toggleLeftSidebar' ||
+      action?.type === 'deleteCurrentWorkspace' ||
+      replaysInRenderer()
     if (claimsRepeat) {
       event.preventDefault()
     }

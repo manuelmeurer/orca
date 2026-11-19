@@ -138,6 +138,10 @@ export const uiStateAndMenuCommandsApi = {
     const listener = (_event: Electron.IpcRendererEvent) => callback()
     return subscribeToIpc('ui:openNewWorkspace', listener)
   },
+  onDeleteCurrentWorkspace: (callback: () => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent) => callback()
+    return subscribeToIpc('ui:deleteCurrentWorkspace', listener)
+  },
   onOpenWorkspaceBoard: (callback: () => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent) => callback()
     return subscribeToIpc('ui:openWorkspaceBoard', listener)
