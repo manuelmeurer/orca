@@ -64,6 +64,7 @@ const ACTION_CHANNELS: Partial<Record<WindowShortcutAction['type'], string>> = {
   toggleWorktreePalette: 'ui:toggleWorktreePalette',
   toggleQuickOpen: 'ui:toggleQuickOpen',
   toggleQuickCommandsMenu: 'ui:toggleQuickCommandsMenu',
+  deleteCurrentWorkspace: 'ui:deleteCurrentWorkspace',
   openWorkspaceBoard: 'ui:openWorkspaceBoard',
   openTasks: 'ui:openTasks',
   toggleAgentDashboard: 'ui:toggleAgentDashboard',
@@ -264,6 +265,7 @@ export function forwardGuestShortcutInput(
       dictates ||
       action?.type === 'toggleLeftSidebar' ||
       action?.type === 'openNewWorkspace' ||
+      action?.type === 'deleteCurrentWorkspace' ||
       replaysInRenderer()
     if (claimsRepeat) {
       event.preventDefault()

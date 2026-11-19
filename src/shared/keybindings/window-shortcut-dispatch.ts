@@ -54,10 +54,12 @@ export function resolveWindowShortcutDispatch(
     return isAutoRepeat ? 'consume' : 'dispatch'
   }
 
+  // A held destructive chord must open one confirmation, never re-fire or leak to xterm.
   if (
     (action.type === 'toggleQuickCommandsMenu' ||
       action.type === 'toggleQuickOpen' ||
-      action.type === 'openNewWorkspace') &&
+      action.type === 'openNewWorkspace' ||
+      action.type === 'deleteCurrentWorkspace') &&
     isAutoRepeat
   ) {
     return 'consume'
