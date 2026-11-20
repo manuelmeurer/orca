@@ -8,6 +8,7 @@ import type {
 } from '#shared/worktree/lineage-types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { OrcaRuntimeWithAgentOrchestrationDependencies } from '../../orchestration/crew/runtime-agent-orchestration-dependencies'
+import { withAllowedCreateParent } from '../lineage/child-worktree-rules'
 import { BotWorktreeLineageController } from '../lineage/runtime-bot-worktree-lineage-controller'
 import type { RuntimeWorktreeLineageController } from '../lineage/runtime-worktree-lineage-controller'
 import type {
@@ -127,10 +128,9 @@ export abstract class RuntimeWorkspaceCatalog extends OrcaRuntimeWithAgentOrches
     input?: WorktreeLineageInput,
     childRepo?: Repo
   ): Promise<WorktreeLineageResolution> {
-    return this.worktreeLineage.resolveCreate(
-      input,
-      childRepo ? getRepoExecutionHostId(childRepo) : undefined
-    )
+    return this.worktreeLineage
+      .resolveCreate(input, childRepo ? getRepoExecutionHostId(childRepo) : undefined)
+      .then((resolution) => withAllowedCreateParent(this.store, resolution, childRepo))
   }
 
   listWorktreeLineage(): Promise<Record<string, WorktreeLineage>> {
