@@ -1,6 +1,7 @@
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { GitPushTarget, GitWorktreeInfo, Worktree } from '../../../../shared/worktree/types'
 import { hostWorktreeTargetForRepo } from '../../../persistence/host-qualified-worktree-meta'
+import { createDialogChildStatus } from '../../../runtime/workspaces/lineage/child-worktree-rules'
 import { mergeWorktree } from '../../catalog/worktree-metadata-merge'
 import { buildCreatedWorktreeMeta } from '../worktree-create-meta'
 import type { LocalWorktreeCheckout } from '../worktree-create-checkout'
@@ -88,6 +89,7 @@ export async function persistLocalCreate(
       },
       createdWithAgent: isTuiAgent(args.createdWithAgent) ? args.createdWithAgent : undefined
     }),
+    ...createDialogChildStatus(store, args.parentWorkspace),
     creatorProvenance: { kind: 'host' as const },
     ...(args.comment ? { comment: args.comment } : {}),
     ...(args.automationProvenance ? { automationProvenance: args.automationProvenance } : {}),
