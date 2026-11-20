@@ -33,6 +33,7 @@ import { getCanonicalUserDataPath } from '../../../persistence/loading-store/use
 import { RuntimeLineageError, LINEAGE_PARENT_AMBIGUOUS } from './runtime-lineage-error'
 import { readHostBotWorkspacePlace } from '../../../bots/bot-workspace-place'
 import type { BotWorkspacePlace } from '../../../../shared/bots/bot-spawned-agent-mute'
+import { assertChildWorktreeAllowed } from './child-worktree-rules'
 import {
   formatAmbiguousCwdParentMessage,
   enforceCreateLineageHostBoundary,
@@ -247,6 +248,15 @@ export class RuntimeWorktreeLineageController {
         break
       }
       cursor = lineage.parentWorktreeId
+    }
+    if (store) {
+      assertChildWorktreeAllowed({
+        store,
+        hostId: child.hostId ?? parent.hostId,
+        parentId: parent.id,
+        childRepoId: child.repoId,
+        childId: child.id
+      })
     }
   }
 
