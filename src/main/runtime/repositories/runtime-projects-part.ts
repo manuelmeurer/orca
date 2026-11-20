@@ -12,6 +12,7 @@ import type { RepoSearchRefSelectorForm } from '../../git/refs/resolution/legacy
 import { scheduleMissingRepoGitRemoteIdentityEnrichment } from '../../workspaces/catalog/lazy-repo-git-enrichment'
 import { getRuntimeBrowserPageRegistry } from '../browser/client-pages/runtime-browser-page-registry'
 import { ProjectTerminalStop } from '../terminal/stop/project-terminal-stop'
+import { withAllowedCreateParent } from '../workspaces/lineage/child-worktree-rules'
 import { BotWorktreeLineageController } from '../workspaces/lineage/runtime-bot-worktree-lineage-controller'
 import type { RuntimeWorktreeLineageController } from '../workspaces/lineage/runtime-worktree-lineage-controller'
 import { recordCreatedWorktreeLineage } from '../workspaces/lineage/runtime-worktree-lineage-recording'
@@ -90,10 +91,9 @@ export class RuntimeProjectsPart implements RuntimeProjects {
     input?: WorktreeLineageInput,
     childRepo?: Repo
   ): Promise<WorktreeLineageResolution> {
-    return this.worktreeLineage.resolveCreate(
-      input,
-      childRepo ? getRepoExecutionHostId(childRepo) : undefined
-    )
+    return this.worktreeLineage
+      .resolveCreate(input, childRepo ? getRepoExecutionHostId(childRepo) : undefined)
+      .then((resolution) => withAllowedCreateParent(this.deps.host.store, resolution, childRepo))
   }
 
   recordCreatedWorktreeLineage(
