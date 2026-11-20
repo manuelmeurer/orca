@@ -22,10 +22,10 @@ import {
   getWorktreeMetaForHost as getWorktreeMetaForHostOperation,
   listAllWorktreeMetaEntries as listAllWorktreeMetaEntriesOperation,
   migrateWorktreeMetadataLocator,
-  setWorktreeMetaBatchForHost as setWorktreeMetaBatchForHostOperation,
-  setWorktreeMetaForHost as setWorktreeMetaForHostOperation
+  setWorktreeMetaBatchForHost as setWorktreeMetaBatchForHostOperation
 } from '../worktree-metadata/worktree-identity-metadata'
 import type { WorktreeMetaUpdateInput } from '../worktree-metadata/worktree-meta-write-normalization'
+import { followParentStatus, setWorktreeMetaFollowingParent } from './child-status-follows-parent'
 import * as saved from '../../profile-save-domains'
 import { releaseMatchingLineage } from './workspace-lineage-release'
 import { removeWorktreeMetaRowsBatch } from './worktree-metadata-removal'
@@ -115,7 +115,7 @@ export class MetadataLineageOperations {
 
   setWorktreeMeta(target: HostWorktreeTarget, meta: WorktreeMetaUpdateInput): WorktreeMeta {
     const { runtime, scheduling } = this[metadataLineageOperationsContext]
-    return setWorktreeMetaForHostOperation(runtime, scheduling, target.id, target.hostId, meta)
+    return setWorktreeMetaFollowingParent(runtime, scheduling, target, meta)
   }
 
   setWorktreeMetaBatch(
@@ -228,6 +228,8 @@ export class MetadataLineageOperations {
       toWorkspaceLineageRow(lineage)
     delete state.crossStoreLineageByChildKey?.[worktreeWorkspaceKey(target.id)]
     saveDomains(this, saved.WORKSPACE_LINEAGE_DOMAINS)
+    const { runtime, scheduling } = this[metadataLineageOperationsContext]
+    followParentStatus(runtime, scheduling, target)
     return lineage
   }
 
