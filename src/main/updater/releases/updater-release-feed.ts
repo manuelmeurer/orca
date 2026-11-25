@@ -6,6 +6,7 @@ import { getReleaseDownloadUrl } from './updater-release-readiness'
 import { toDelayedUpdate } from './updater-release-delay'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
 import { createPrereleaseFallbackContext, isMissingUpdateManifestFailure } from './updater-fallback'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import { releaseSelectionPolicy } from './updater-release-policy'
 import { ReleaseFeedPreflightError, type CheckFailureSource } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
@@ -258,6 +259,7 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
     sourceError?: unknown
   ): boolean {
     if (
+      isCustomBuild(app.getVersion()) ||
       !this.pendingPrereleaseFallback ||
       this.pendingPrereleaseFallback.retryLaunched ||
       !isMissingUpdateManifestFailure(message)
