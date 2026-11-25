@@ -1,3 +1,5 @@
+import { app } from 'electron'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import type {
   InstallReadiness,
   QuitAndInstallAdmission
@@ -49,6 +51,11 @@ export class InstallRequests {
   ): QuitAndInstallAdmission {
     const { feed, available, check, status, teamRules, handoff, preparation, quitTimeInstall } =
       this.updater
+    if (isCustomBuild(app.getVersion())) {
+      status.notifyWindow('updater:quitAndInstallAborted')
+      status.sendCustomBuildRefusal()
+      return { accepted: false, reason: 'unsupported-install' }
+    }
     if (feed.isSelectingBuild) {
       return { accepted: false, reason: 'busy' }
     }

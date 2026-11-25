@@ -1,3 +1,5 @@
+import { app } from 'electron'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { AvailableUpdate } from '../lifecycle/available-update'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
@@ -129,6 +131,9 @@ export class UpdateCheckFailures {
     failureKey: string,
     sourceError?: unknown
   ): boolean {
+    if (isCustomBuild(app.getVersion())) {
+      return false
+    }
     const { feed, check, results } = this.updater
     const attemptId = check.attempts.activeId
     if (attemptId === null) {

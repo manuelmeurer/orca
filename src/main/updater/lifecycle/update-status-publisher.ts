@@ -1,4 +1,6 @@
+import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
+import { CUSTOM_UPDATE_INSTRUCTIONS, isCustomBuild } from '../../../shared/custom-update-policy'
 import { statusesEqual } from '../releases/updater-fallback'
 import { isWindowsSignatureCheckUnavailableFailure } from '../../../shared/updater/updater-windows-signature-check'
 import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
@@ -149,6 +151,16 @@ export class UpdateStatusPublisher {
     }
   }
 
+  /** Refuses an in-app download or install: only the custom installer may update a custom build. */
+  sendCustomBuildRefusal(): void {
+    this.send({
+      state: 'error',
+      message: CUSTOM_UPDATE_INSTRUCTIONS,
+      retryable: false,
+      userInitiated: true
+    })
+  }
+
   /** Reports a failed local build and goes back to the release feed. */
   sendLocalBuildError(failure: string | UpdaterCodedMessage, userInitiated?: boolean): void {
     const coded = typeof failure === 'string' ? { message: failure } : failure
@@ -190,10 +202,13 @@ export class UpdateStatusPublisher {
 
   private decorate(status: UpdateStatus): UpdateStatus {
     const { feed, available, nudges } = this.updater
+    const instructedStatus: UpdateStatus = isCustomBuild(app.getVersion())
+      ? { ...status, manualUpdateInstructions: CUSTOM_UPDATE_INSTRUCTIONS }
+      : status
     const preparedStatus: UpdateStatus =
-      status.state === 'downloaded' && this.installsOnNormalQuit(status.version)
-        ? { ...status, installOnQuit: true }
-        : status
+      instructedStatus.state === 'downloaded' && this.installsOnNormalQuit(instructedStatus.version)
+        ? { ...instructedStatus, installOnQuit: true }
+        : instructedStatus
     const sourcedStatus: UpdateStatus =
       feed.source === 'release'
         ? this.withDelayedUpdate(preparedStatus)

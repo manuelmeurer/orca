@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
@@ -234,7 +235,9 @@ export class UpdaterSetup {
     }
     // Implicit quit install requires interactive mode and an explicit non-root/AppImage marker; serve requires handoff.
     quitTimeInstall.setSupported(
-      settings.installMode === 'interactive' && getLinuxPackageType() === 'non-root'
+      !isCustomBuild(app.getVersion()) &&
+        settings.installMode === 'interactive' &&
+        getLinuxPackageType() === 'non-root'
     )
     autoUpdater.autoInstallOnAppQuit = false
     quitTimeInstall.applyTeamPolicy()
