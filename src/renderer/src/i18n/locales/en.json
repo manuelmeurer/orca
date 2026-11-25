@@ -23800,6 +23800,8 @@
       "dismissDeliveryNotice": "Dismiss",
       "editDeliveryNotice": "Edit",
       "addSelectionToChat": "Add to chat",
+      "replyYesToSelection": "Reply yes",
+      "replyNoToSelection": "Reply no",
       "messageNotSent": "Message not sent",
       "userMessage": {
         "showFull": "Show full message",
