@@ -42,7 +42,8 @@ export function useBotItemCommentBoxHandle(
     isComposing,
     reply,
     setDraft,
-    holdEscape
+    holdEscape,
+    submit
   }: {
     scopeKey: string
     box: RefObject<HTMLDivElement | null>
@@ -54,6 +55,8 @@ export function useBotItemCommentBoxHandle(
     reply: BotItemReplyMark
     setDraft: (next: string) => void
     holdEscape: boolean
+    /** Sends the comment as the send button does. */
+    submit: () => void
   }
 ): () => void {
   useLayoutEffect(() => {
@@ -100,6 +103,7 @@ export function useBotItemCommentBoxHandle(
     focus: () => input()?.focus(),
     focusEnd: caretToEnd,
     ...composerQuoteTarget(composer),
+    submit,
     type: (typed) => void composer.current?.insertTypedText(typed),
     answer: (words) => {
       reply.show()
