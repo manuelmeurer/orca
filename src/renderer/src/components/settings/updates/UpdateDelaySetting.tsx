@@ -44,8 +44,9 @@ function canRecheckAfterDelayChange(status: UpdateStatus): boolean {
 }
 
 export function UpdateDelaySetting({
-  forceVisible = false
-}: { forceVisible?: boolean } = {}): React.JSX.Element {
+  forceVisible = false,
+  recheckOnDelayChange = true
+}: { forceVisible?: boolean; recheckOnDelayChange?: boolean } = {}): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const delayDays = useAppStoreKey('settings', (settings) =>
@@ -70,7 +71,7 @@ export function UpdateDelaySetting({
     if (next === delayDays) {
       return
     }
-    const shouldRecheck = canRecheckAfterDelayChange(updateStatus)
+    const shouldRecheck = recheckOnDelayChange && canRecheckAfterDelayChange(updateStatus)
     void updateSettings({ updateDelayDays: next }).then(() => {
       if (shouldRecheck) {
         void window.api.updater.check({ ignoreUpdateDelay: false })
