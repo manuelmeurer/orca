@@ -157,4 +157,39 @@ describe('workspace delete shortcut', () => {
     expect(deleteActiveWorkspaceFromShortcut(state)).toBe(false)
     expect(openModal).not.toHaveBeenCalled()
   })
+
+  it('never deletes a folder workspace', () => {
+    state.activeWorktreeId = 'folder:notes'
+    state.worktreesByRepo = { [repo.id]: [{ ...active, id: 'folder:notes' }] }
+    expect(deleteActiveWorkspaceFromShortcut(state)).toBe(false)
+    state.activeWorktreeId = active.id
+    state.worktreesByRepo = { [repo.id]: [active] }
+    state.repos = [{ ...repo, kind: 'folder' }]
+    expect(deleteActiveWorkspaceFromShortcut(state)).toBe(false)
+    // A paired server's folder project, next to a Git project with the same id on this computer.
+    state.activeWorkspaceExecutionHostId = 'runtime:server'
+    state.worktreesByRepo = {
+      [repo.id]: [{ ...active, hostId: 'ssh:box', runtimeOwnerEnvironmentId: 'server' }]
+    }
+    state.repos = [
+      repo,
+      { ...repo, kind: 'folder', connectionId: 'box', executionHostId: 'runtime:server' }
+    ]
+    expect(deleteActiveWorkspaceFromShortcut(state)).toBe(false)
+    expect(openModal).not.toHaveBeenCalled()
+    expect(mocks.runWorktreeDeletesInParallel).not.toHaveBeenCalled()
+  })
+
+  it('ignores a folder project with the same id on another host', () => {
+    const local = { ...active, hostId: 'local' as const }
+    state.worktreesByRepo = { [repo.id]: [local] }
+    state.repos = [
+      { ...repo, executionHostId: 'local' },
+      { ...repo, kind: 'folder', executionHostId: 'ssh:box' }
+    ]
+    expect(deleteActiveWorkspaceFromShortcut(state)).toBe(true)
+    expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledWith([
+      expect.objectContaining({ id: active.id })
+    ])
+  })
 })
