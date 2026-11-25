@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import { prestageBunAotRuntimeForUpdate } from '../../bun-runtime/bun-aot-runtime-lifecycle'
+import { isCustomBuild } from '#shared/custom-update-policy'
 import type { UpdateCheckOptions, UpdateStatus } from '#shared/updater/update-status-types'
 import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { UpdateCheckRun } from '../checks/update-check-run'
@@ -80,7 +81,8 @@ export class UpdateDownloads {
       if (teamRules.hold(offer.version)) {
         return
       }
-      required = teamRules.requires(offer.version)
+      // A custom build only shows the release; even a required update must not download it.
+      required = !isCustomBuild(app.getVersion()) && teamRules.requires(offer.version)
       this.offeredNotes.record(offer)
       quitTimeInstall.applyToOffer(required)
     }
@@ -363,6 +365,10 @@ export class UpdateDownloads {
 
   download(automatic = false): void {
     const { available, check, feed, status, teamRules } = this.updater
+    if (isCustomBuild(app.getVersion())) {
+      status.sendCustomBuildRefusal()
+      return
+    }
     if (
       this.isDownloadBusy(automatic) ||
       this.checkingLinuxInstallabilityGeneration === available.offerGeneration

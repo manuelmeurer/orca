@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import { translateMain } from '../../i18n/main-i18n'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
@@ -46,6 +47,14 @@ export class RemoteServerUpdates {
         installMode: settings.installMode,
         automatic: false,
         reason: 'unpackaged-build',
+        distribution
+      }
+    }
+    if (isCustomBuild(app.getVersion())) {
+      return {
+        installMode: settings.installMode,
+        automatic: false,
+        reason: 'manual-service-update-required',
         distribution
       }
     }
