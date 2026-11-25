@@ -163,8 +163,10 @@ function getPrimaryModel(
     case 'available':
       return {
         line: { kind: 'available', version: status.version },
-        // A package manager owns this install, so the only useful action is another check.
-        action: act(status.externallyManaged ? 'check' : 'download'),
+        // A package manager or the custom installer owns this install, so only another check helps.
+        action: act(
+          status.externallyManaged || status.manualUpdateInstructions ? 'check' : 'download'
+        ),
         details: status.externallyManaged ? 'externally-managed' : null,
         // The release-history pager below the row already links every release.
         notesVersion: status.releaseHistory ? null : notesFor(status, status.version)
@@ -177,6 +179,15 @@ function getPrimaryModel(
         notesVersion: null
       }
     case 'downloaded':
+      // The custom installer owns this install; its instructions below the row replace Restart.
+      if (status.manualUpdateInstructions) {
+        return {
+          line: { kind: 'available', version: status.version },
+          action: act('check'),
+          details: null,
+          notesVersion: notesFor(status, status.version)
+        }
+      }
       if (status.installing) {
         return {
           line: { kind: 'installing', version: status.version },

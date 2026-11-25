@@ -20,6 +20,7 @@ import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automa
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
+import { isCustomBuild } from '../../../../../shared/custom-update-policy'
 
 export function GeneralUpdateSettingsSection({
   headerAction
@@ -159,10 +160,22 @@ export function GeneralUpdateSettingsSection({
         {updateStatus.state === 'available' && updateStatus.releaseHistory && (
           <UpdateReleaseHistoryPager history={updateStatus.releaseHistory} />
         )}
+        {(updateStatus.state === 'available' || updateStatus.state === 'downloaded') &&
+          updateStatus.manualUpdateInstructions && (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {updateStatus.manualUpdateInstructions}
+            </p>
+          )}
       </SearchableSetting>
       {isWebClientLocation() ? null : <AutomaticUpdatesSetting appVersion={appVersion} />}
-      {showUpdateDelay ? <UpdateDelaySetting /> : null}
-      {channelSwitcherRevealed ? <ReleaseChannelSection /> : null}
+      {showUpdateDelay ? (
+        <UpdateDelaySetting
+          recheckOnDelayChange={appVersion !== null && !isCustomBuild(appVersion)}
+        />
+      ) : null}
+      {channelSwitcherRevealed && !isCustomBuild(appVersion ?? '') ? (
+        <ReleaseChannelSection />
+      ) : null}
       <GeneralRemoteServerUpdates />
     </SettingsGroup>
   )
