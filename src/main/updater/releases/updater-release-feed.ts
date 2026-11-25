@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
 import { isMissingUpdateManifestFailure } from './updater-fallback'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import { resolveDefaultReleaseFeed } from './resolve-default-release-feed'
 import type { CheckFailureSource } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
@@ -177,6 +178,7 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
     sourceError?: unknown
   ): boolean {
     if (
+      isCustomBuild(app.getVersion()) ||
       !this.pendingPrereleaseFallback ||
       this.pendingPrereleaseFallback.retryLaunched ||
       !isMissingUpdateManifestFailure(message)

@@ -3,6 +3,7 @@ import type { UpdateInfo } from 'electron-updater'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import {
   daemonProtocolDowngradeError,
@@ -188,6 +189,10 @@ export function evaluateOneHopEligibility(
   }
   if (!isValidVersion(input.currentVersion)) {
     return { eligible: false, reason: 'invalid-current-version' }
+  }
+  // Ahead of the team policy: a required update must not replace a custom build either.
+  if (isCustomBuild(input.currentVersion)) {
+    return { eligible: false, reason: 'updates-disabled' }
   }
   const channel = getVersionChannel(input.currentVersion)
   if (
