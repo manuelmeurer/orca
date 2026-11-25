@@ -38,7 +38,8 @@ export function useBotItemCommentBoxHandle(
     composer,
     reply,
     setDraft,
-    holdEscape
+    holdEscape,
+    submit
   }: {
     scopeKey: string
     /** The editor's input, read when a handle method runs. */
@@ -48,6 +49,8 @@ export function useBotItemCommentBoxHandle(
     reply: BotItemReplyMark
     setDraft: (next: string) => void
     holdEscape: boolean
+    /** Sends the comment as the send button does. */
+    submit: () => void
   }
 ): () => void {
   const caretToEnd = (): void => {
@@ -69,6 +72,7 @@ export function useBotItemCommentBoxHandle(
     focus: () => input()?.focus(),
     focusEnd: caretToEnd,
     ...composerQuoteTarget(composer),
+    submit,
     type: (typed) => void composer.current?.insertTypedText(typed),
     answer: (words) => {
       reply.show()
