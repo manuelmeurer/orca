@@ -3,6 +3,10 @@ import { resolveQualifiedWorktreeExecutionOwner } from '@/lib/workspace/ownershi
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import type { AppState } from '@/store/types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { runWorktreeDelete } from './delete-worktree-flow'
 import { getDeleteStateForWorktreeHost } from './worktree-delete-state-host-match'
 
@@ -19,6 +23,16 @@ type ActiveWorkspaceDeleteState = Pick<
   | 'worktreesByRepo'
 >
 
+/** Same owner rule as the delete flow, so the guard checks the repo the delete would use. */
+function findWorktreeRepo(repos: readonly Repo[], worktree: Worktree): Repo | null {
+  const matchingRepos = repos.filter((entry) => entry.id === worktree.repoId)
+  return worktree.hostId
+    ? (matchingRepos.find((repo) => getRepoExecutionHostId(repo) === worktree.hostId) ?? null)
+    : matchingRepos.length === 1
+      ? matchingRepos[0]
+      : null
+}
+
 /** The Git worktree shown in the main area; sidebar selection and focus never pick the target. */
 export function selectActiveWorkspaceDeleteTarget(
   state: ActiveWorkspaceDeleteState
@@ -27,6 +41,8 @@ export function selectActiveWorkspaceDeleteTarget(
     state.activeModal !== 'none' ||
     state.activeView !== 'terminal' ||
     !state.activeWorktreeId ||
+    // Why: folder (non-Git) workspaces have no worktree to remove; upstream removes them without a dialog.
+    parseWorkspaceKey(state.activeWorktreeId)?.type === 'folder' ||
     selectWorktreeCreationSurfaceShown(state)
   ) {
     return null
@@ -37,8 +53,10 @@ export function selectActiveWorkspaceDeleteTarget(
     state.activeWorktreeId,
     state.activeWorkspaceExecutionHostId
   )?.worktree
+  const repo = worktree && findWorktreeRepo(state.repos, worktree)
   return worktree &&
     !worktree.isMainWorktree &&
+    !(repo && isFolderRepo(repo)) &&
     !getDeleteStateForWorktreeHost(worktree, state.deleteStateByWorktreeId)?.isDeleting
     ? worktree
     : null
