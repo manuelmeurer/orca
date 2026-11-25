@@ -24430,6 +24430,8 @@
       "dismissDeliveryNotice": "Dismiss",
       "editDeliveryNotice": "Edit",
       "addSelectionToChat": "Add to Chat",
+      "replyYesToSelection": "Reply yes",
+      "replyNoToSelection": "Reply no",
       "messageNotSent": "Message not sent",
       "userMessage": {
         "showFull": "Show full message",
