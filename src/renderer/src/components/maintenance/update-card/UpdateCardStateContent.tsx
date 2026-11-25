@@ -123,6 +123,27 @@ export function UpdateCardStateContent({
   if (errorCard) {
     return <UpdateErrorCardContent {...errorCard} onClose={onCollapse} />
   }
+  if (status.state === 'downloaded' && status.manualUpdateInstructions) {
+    return (
+      <UpdateAvailableContent
+        version={status.version}
+        releaseUrl={
+          isLocalBuild
+            ? undefined
+            : (status.releaseUrl ?? getReleaseNotesUrlForVersion(status.version))
+        }
+        changelog={null}
+        prefersReducedMotion={prefersReducedMotion}
+        mediaFailed={mediaFailed}
+        mediaLoaded={mediaLoaded}
+        onMediaError={onMediaError}
+        onMediaLoad={onMediaLoad}
+        onUpdate={onUpdate}
+        onClose={onCollapse}
+        manualUpdateInstructions={status.manualUpdateInstructions}
+      />
+    )
+  }
   if (status.state === 'downloaded') {
     if (status.installing) {
       return (
@@ -206,6 +227,7 @@ export function UpdateCardStateContent({
       onMediaLoad={onMediaLoad}
       onUpdate={onUpdate}
       onClose={onDismiss}
+      manualUpdateInstructions={status.manualUpdateInstructions}
       externallyManaged={status.externallyManaged}
     />
   )

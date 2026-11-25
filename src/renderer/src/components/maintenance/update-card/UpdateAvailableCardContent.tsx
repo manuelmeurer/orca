@@ -36,6 +36,7 @@ export function UpdateAvailableContent({
   onMediaLoad,
   onUpdate,
   onClose,
+  manualUpdateInstructions,
   externallyManaged = false
 }: {
   version: string
@@ -49,6 +50,7 @@ export function UpdateAvailableContent({
   onMediaLoad: () => void
   onUpdate: () => void
   onClose: () => void
+  manualUpdateInstructions?: string
   externallyManaged?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -132,7 +134,7 @@ export function UpdateAvailableContent({
               value0: version
             })}
           </p>
-          {externallyManaged ? (
+          {manualUpdateInstructions ? null : externallyManaged ? (
             <div className="mt-2.5">
               <ExternallyManagedNote />
             </div>
@@ -155,7 +157,7 @@ export function UpdateAvailableContent({
           </div>
         ) : null}
       </Collapse>
-      {effectiveReleaseUrl && (
+      {effectiveReleaseUrl && !(manualUpdateInstructions && releaseHistory) && (
         <button
           type="button"
           className={
@@ -170,7 +172,11 @@ export function UpdateAvailableContent({
             : t('auto.components.UpdateCard.44324ef542', 'Release notes')}
         </button>
       )}
-      {release && externallyManaged ? (
+      {manualUpdateInstructions ? (
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          {manualUpdateInstructions}
+        </p>
+      ) : release && externallyManaged ? (
         <div className="mt-3">
           <ExternallyManagedNote />
         </div>

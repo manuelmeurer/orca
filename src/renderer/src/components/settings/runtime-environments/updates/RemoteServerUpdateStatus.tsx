@@ -5,6 +5,7 @@ import type {
   RemoteServerUpdatePhase
 } from '#shared/remote-runtime/host-updates/remote-server-update-coordinator'
 import { isRemoteServerCurrentButOlderThanClient } from '#shared/remote-runtime/host-updates/remote-server-version-skew'
+import { CUSTOM_UPDATE_INSTRUCTIONS, isCustomBuild } from '#shared/custom-update-policy'
 import { Badge } from '@/components/ui/badge'
 import { describeServerTooOld } from '@/runtime/hosts/display/runtime-host-copy'
 import { translate } from '@/i18n/i18n'
@@ -115,6 +116,9 @@ export function getRemoteServerManualUpdateHelp(
   entry: RemoteServerUpdateEntry,
   t: Translate = translate
 ): string {
+  if (isCustomBuild(entry.currentVersion ?? '')) {
+    return CUSTOM_UPDATE_INSTRUCTIONS
+  }
   if (entry.managedOverSsh) {
     return t(
       'auto.components.settings.RemoteServerUpdateStatus.managedOverSshRowMenuHelp',

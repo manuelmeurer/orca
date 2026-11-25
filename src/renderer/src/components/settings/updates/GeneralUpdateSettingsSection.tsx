@@ -32,6 +32,7 @@ import { getUpdateStatusRowModel } from './update-status-row-model'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { getGeneralUpdatesTitleSearchEntries } from '../general/general-search'
 import { getCheckForUpdatesSearchEntry } from './updates-search'
+import { isCustomBuild } from '../../../../../shared/custom-update-policy'
 
 export function GeneralUpdateSettingsSection({
   headerAction,
@@ -199,12 +200,25 @@ export function GeneralUpdateSettingsSection({
                 <UpdateReleaseHistoryPager history={updateStatus.releaseHistory} />
               </div>
             ) : null}
+            {(updateStatus.state === 'available' || updateStatus.state === 'downloaded') &&
+            updateStatus.manualUpdateInstructions ? (
+              <p className="pt-3 text-xs leading-relaxed text-muted-foreground">
+                {updateStatus.manualUpdateInstructions}
+              </p>
+            ) : null}
           </SearchableSetting>
           <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
-          {showUpdateDelay ? <UpdateDelaySetting forceVisible={showAllRows} /> : null}
+          {showUpdateDelay ? (
+            <UpdateDelaySetting
+              forceVisible={showAllRows}
+              recheckOnDelayChange={appVersion !== null && !isCustomBuild(appVersion)}
+            />
+          ) : null}
         </>
       )}
-      {channelSwitcherRevealed ? <ReleaseChannelSection /> : null}
+      {channelSwitcherRevealed && !isCustomBuild(appVersion ?? '') ? (
+        <ReleaseChannelSection />
+      ) : null}
       <ServerAutomaticUpdatesSetting
         // A save still on its way belongs to the server it was made for.
         key={getRuntimeTargetHostId(hostScope.target)}
