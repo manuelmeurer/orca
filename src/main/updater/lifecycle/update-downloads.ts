@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import { prestageBunAotRuntimeForUpdate } from '../../bun-runtime/bun-aot-runtime-lifecycle'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import { errorMessage } from '../../../shared/errors/error-message'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
@@ -49,6 +50,12 @@ export class UpdateDownloads {
   ): void {
     const { available, check, status, teamRules, quitTimeInstall } = this.updater
     if (offer.state === 'available' && teamRules.hold(offer.version)) {
+      return
+    }
+    if (offer.state === 'available' && isCustomBuild(app.getVersion())) {
+      // Show the release only; a required or automatic update must not download it either.
+      available.setAutomaticOffer(null)
+      status.send(offer)
       return
     }
     const required = offer.state === 'available' && teamRules.requires(offer.version)
@@ -150,6 +157,10 @@ export class UpdateDownloads {
       handoff,
       preparation
     } = this.updater
+    if (isCustomBuild(app.getVersion())) {
+      status.sendCustomBuildRefusal()
+      return
+    }
     if (
       feed.isSelectingBuild ||
       handoff.isAdmitted ||
