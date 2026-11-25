@@ -245,7 +245,9 @@ function BotItemCommentField({
     isComposing: ime.isComposing,
     reply,
     setDraft,
-    holdEscape
+    holdEscape,
+    // A selection's quick reply sends the comment as the send button does.
+    submit: () => send()
   })
   // The thumbnails' order numbers their pills, as in chat.
   const imageRow = useMemo(() => images.map(({ id }) => id), [images])
