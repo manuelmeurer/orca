@@ -131,7 +131,8 @@ export function UpdateCard(): React.JSX.Element | null {
       !status.installing &&
       !status.automaticDownload &&
       !status.requiredByTeam &&
-      !isLocalAgentCliBusy(useAppStore.getState().agentCliUpdates)
+      !isLocalAgentCliBusy(useAppStore.getState().agentCliUpdates) &&
+      !status.manualUpdateInstructions
     ) {
       requestInstall(installTarget)
     }
@@ -308,6 +309,7 @@ export function UpdateCard(): React.JSX.Element | null {
       ? 'animate-update-card-exit'
       : 'animate-update-card-enter'
   const showReassurance =
+    !status.manualUpdateInstructions &&
     !reassuranceSeen &&
     ((status.state === 'available' && !status.externallyManaged) || status.state === 'downloading')
   return (
