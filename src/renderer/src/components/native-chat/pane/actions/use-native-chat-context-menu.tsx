@@ -244,6 +244,7 @@ export function useNativeChatContextMenu({
           rootRef={rootRef}
           composerRef={composerRef}
           enabled={enabled && !(state.open && hasItems)}
+          quickReplies
         />
         <DropdownMenuPointAnchor {...state.point} />
         <DropdownMenuContent
