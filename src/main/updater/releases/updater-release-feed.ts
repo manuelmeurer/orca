@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
+import { isCustomBuild } from '../../../shared/custom-update-policy'
 import { resolveDefaultReleaseFeed } from './resolve-default-release-feed'
 import type { CheckFailureSource } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
@@ -75,6 +76,9 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
     failureKey: string,
     sourceError?: unknown
   ): boolean {
+    if (isCustomBuild(app.getVersion())) {
+      return false
+    }
     const attemptId = this.checkAttempts.activeId
     if (attemptId === null) {
       return false
