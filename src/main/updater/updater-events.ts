@@ -7,7 +7,7 @@ import {
 import { compareVersions } from './releases/updater-fallback'
 import { updateInfoDaemonProtocolError } from './releases/updater-daemon-protocol-hold'
 import { fetchChangelog } from './releases/updater-changelog'
-import { fetchReleaseHistory } from './releases/updater-release-history'
+import { attachReleaseHistory, fetchReleaseHistory } from './releases/updater-release-history'
 import { getUnsupportedSystemUpdate } from './releases/updater-system-requirement'
 import type { UpdaterHandlerContext } from './updater-handler-context'
 import { recordUpdaterLifecycle } from './updater-lifecycle-diagnostics'
@@ -165,7 +165,7 @@ export function registerAutoUpdaterHandlers({
         // A concurrent error during the fetch must not leave stale available state.
         offerAvailableVersion(info.version)
         // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
-        if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
+        if (releaseCheck) {
           if (missingManifestFallback || publishingWindowLastGoodCheck) {
             // Keep probing until the newest release finishes publishing.
             scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
@@ -186,25 +186,14 @@ export function registerAutoUpdaterHandlers({
             ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
           },
           {
-            eligible:
-              !isLocalBuildCheck() &&
-              !isPinnedBuildCheck() &&
-              !missingManifestFallback &&
-              !publishingWindowLastGoodCheck,
+            eligible: releaseCheck && !missingManifestFallback && !publishingWindowLastGoodCheck,
             backgroundCheck: !wasUserInitiated && !getUserInitiatedCheck()
           }
         )
-        void releaseHistory?.then((history) => {
-          const status = getCurrentStatus()
-          // Attach only while this offer is still shown and no newer check could be cut short.
-          if (
-            history &&
-            status.state === 'available' &&
-            status.version === info.version &&
-            getActiveUpdateCheckEventAttemptId() === null
-          ) {
-            sendStatus({ ...status, releaseHistory: history })
-          }
+        attachReleaseHistory(releaseHistory, info.version, {
+          getCurrentStatus,
+          sendStatus,
+          isCheckRunning: () => getActiveUpdateCheckEventAttemptId() !== null
         })
       } finally {
         clearUpdateAvailableEventPending(attemptId)
