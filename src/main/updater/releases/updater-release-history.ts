@@ -5,7 +5,8 @@ import {
 } from '../../../shared/updater/release-channel'
 import type {
   UpdateReleaseHistory,
-  UpdateReleaseNote
+  UpdateReleaseNote,
+  UpdateStatus
 } from '../../../shared/updater/update-status-types'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { fetchReleaseListPage, RELEASES_PER_PAGE } from './updater-release-builds'
@@ -118,4 +119,27 @@ export function fetchReleaseHistory(
     cached = startLoad(key, availableVersion, installedVersion)
   }
   return cached.history
+}
+
+/** Adds a landed listing to the available status while that offer is still shown and no newer check could be cut short. */
+export function attachReleaseHistory(
+  pending: Promise<UpdateReleaseHistory | null> | null,
+  version: string,
+  updater: {
+    getCurrentStatus: () => UpdateStatus
+    sendStatus: (status: UpdateStatus) => void
+    isCheckRunning: () => boolean
+  }
+): void {
+  void pending?.then((history) => {
+    const status = updater.getCurrentStatus()
+    if (
+      history &&
+      status.state === 'available' &&
+      status.version === version &&
+      !updater.isCheckRunning()
+    ) {
+      updater.sendStatus({ ...status, releaseHistory: history })
+    }
+  })
 }
