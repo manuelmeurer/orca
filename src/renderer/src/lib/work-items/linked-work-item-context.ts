@@ -80,6 +80,18 @@ function isLinearWorkItemReference(
   )
 }
 
+// Issues are often picked up long after they were written, so the agent checks them against the current code and gets a plan approved first.
+const LINEAR_LAUNCH_INSTRUCTIONS = [
+  'The issue may be days or weeks old. Treat it as a starting point, not as instructions to carry out, and do not change any code yet.',
+  '',
+  '1. Read the issue, including its comments and attachments.',
+  '2. Check its assumptions against the current codebase: whether the problem still exists, whether any of it was already done, whether the code, APIs and behaviour it refers to are still as described, and whether the requested approach still fits.',
+  '3. Report what still holds, what has changed, and any open questions.',
+  '4. Propose an implementation plan.',
+  '',
+  'Then stop and wait for my confirmation before implementing.'
+].join('\n')
+
 // Linear prose is untrusted; terminal drafts carry only the selected issue’s stable identity/link fields.
 export function buildLinearLaunchContextBlock(args: LinearLaunchContextArgs): string | null {
   const identifier = args.identifier?.trim()
@@ -88,11 +100,10 @@ export function buildLinearLaunchContextBlock(args: LinearLaunchContextArgs): st
     return null
   }
 
-  const lines = [identifier ? `Linked Linear issue: ${identifier}` : 'Linked Linear issue']
-  if (url) {
-    lines.push(url)
-  }
-  return lines.join('\n')
+  const issue = [identifier ? `Linear issue ${identifier}` : 'Linear issue', url]
+    .filter(Boolean)
+    .join(': ')
+  return `Work on ${issue}\n\n${LINEAR_LAUNCH_INSTRUCTIONS}`
 }
 
 function escapeLinkedContextControlChars(value: string): string {
@@ -194,13 +205,12 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
         url: linkedWorkItem?.url
       })
     : null
-  const linearDraft = linearBlock ? formatDraftContextBlock(linearBlock) : null
+  // The Linear prompt asks the agent to check the issue and stop for confirmation, so it is sent right away.
+  if (linearBlock) {
+    return { prompt: [trimmedNote, linearBlock].filter(Boolean).join('\n\n'), draftPrompt: null }
+  }
   const linkedUrl = linkedWorkItem?.url?.trim() || null
-  const draftPrompt = linearDraft
-    ? [trimmedNote, linearDraft].filter(Boolean).join('\n\n')
-    : linkedUrl
-      ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n')
-      : null
+  const draftPrompt = linkedUrl ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n') : null
   const isLinearTypedOnly = linkedWorkItem?.number === 0 && Boolean(trimmedNote) && !draftPrompt
   return {
     prompt: isLinearTypedOnly ? trimmedNote : '',
