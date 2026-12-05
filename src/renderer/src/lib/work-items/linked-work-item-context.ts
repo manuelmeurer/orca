@@ -88,11 +88,8 @@ export function buildLinearLaunchContextBlock(args: LinearLaunchContextArgs): st
     return null
   }
 
-  const lines = [identifier ? `Linked Linear issue: ${identifier}` : 'Linked Linear issue']
-  if (url) {
-    lines.push(url)
-  }
-  return lines.join('\n')
+  // The user's linear-issue skill holds the instructions, so they can change without a new build.
+  return `/linear-issue ${identifier || url}`
 }
 
 function escapeLinkedContextControlChars(value: string): string {
@@ -195,21 +192,21 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
         url: linkedWorkItem?.url
       })
     : null
-  const linearDraft = linearBlock ? formatDraftContextBlock(linearBlock) : null
-  const linkedUrl = linkedWorkItem?.url?.trim() || null
   const task = typedPrompt.trim()
-  if (task) {
-    // Sent without review, so the item goes along as identity and link, never as provider prose.
+  // The skill stops for confirmation, so the prompt is sent right away. Slash commands only run at
+  // the start of a message, so the typed task, or else the note, follows.
+  if (linearBlock) {
     return {
-      prompt: [task, linearBlock ?? linkedUrl].filter(Boolean).join('\n\n'),
+      prompt: [linearBlock, task || trimmedNote].filter(Boolean).join('\n\n'),
       draftPrompt: null
     }
   }
-  const draftPrompt = linearDraft
-    ? [trimmedNote, linearDraft].filter(Boolean).join('\n\n')
-    : linkedUrl
-      ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n')
-      : null
+  const linkedUrl = linkedWorkItem?.url?.trim() || null
+  if (task) {
+    // Sent without review, so the item goes along as identity and link, never as provider prose.
+    return { prompt: [task, linkedUrl].filter(Boolean).join('\n\n'), draftPrompt: null }
+  }
+  const draftPrompt = linkedUrl ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n') : null
   const isLinearTypedOnly = linkedWorkItem?.number === 0 && Boolean(trimmedNote) && !draftPrompt
   return {
     prompt: isLinearTypedOnly ? trimmedNote : '',
