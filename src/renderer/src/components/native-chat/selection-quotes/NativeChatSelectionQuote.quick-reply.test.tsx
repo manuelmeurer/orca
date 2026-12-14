@@ -72,7 +72,21 @@ beforeEach(() => {
   })
 })
 
-afterEach(() => cleanup())
+afterEach(() => {
+  window.getSelection()?.removeAllRanges()
+  cleanup()
+})
+
+function selectReply(): void {
+  const reply = screen.getByTestId('reply')
+  fireEvent.pointerDown(reply, { button: 0 })
+  const range = document.createRange()
+  range.selectNodeContents(reply)
+  window.getSelection()!.removeAllRanges()
+  window.getSelection()!.addRange(range)
+  document.dispatchEvent(new Event('selectionchange'))
+  fireEvent.mouseUp(reply, { button: 0 })
+}
 
 // Send reads the draft the composer last rendered, so the quote must render before the reply is sent.
 it('sends the selection quoted below the draft, with yes under it, as Enter would', async () => {
@@ -82,17 +96,25 @@ it('sends the selection quoted below the draft, with yes under it, as Enter woul
   render(<Chat structured={structured} draftScopeKey={draftScopeKey} />, {
     wrapper: TooltipProvider
   })
-  const reply = screen.getByTestId('reply')
-  fireEvent.pointerDown(reply, { button: 0 })
-  const range = document.createRange()
-  range.selectNodeContents(reply)
-  window.getSelection()!.removeAllRanges()
-  window.getSelection()!.addRange(range)
-  document.dispatchEvent(new Event('selectionchange'))
-  fireEvent.mouseUp(reply, { button: 0 })
+  selectReply()
   const yes = await screen.findByLabelText('Reply yes')
   await act(async () => {
     fireEvent.click(yes)
   })
   expect(structured.send).toHaveBeenCalledWith('a draft reply\n\n> Ship it?\n\nyes', [])
+})
+
+it('sends the selection quoted below the draft, with explain under it, as Enter would', async () => {
+  const structured = transport()
+  const draftScopeKey = 'tab-quick:structured-explain'
+  writeNativeChatDraftCache(draftScopeKey, 'a draft reply')
+  render(<Chat structured={structured} draftScopeKey={draftScopeKey} />, {
+    wrapper: TooltipProvider
+  })
+  selectReply()
+  const explain = await screen.findByLabelText('Explain')
+  await act(async () => {
+    fireEvent.click(explain)
+  })
+  expect(structured.send).toHaveBeenCalledWith('a draft reply\n\n> Ship it?\n\nexplain', [])
 })

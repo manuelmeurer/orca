@@ -24393,6 +24393,7 @@
       "addSelectionToChat": "Add to Chat",
       "replyYesToSelection": "Reply yes",
       "replyNoToSelection": "Reply no",
+      "replyExplainToSelection": "Explain",
       "messageNotSent": "Message not sent",
       "userMessage": {
         "showFull": "Show full message",
