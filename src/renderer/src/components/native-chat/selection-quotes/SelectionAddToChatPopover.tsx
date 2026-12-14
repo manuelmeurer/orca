@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { Quote, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { CircleHelp, Quote, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -14,7 +14,8 @@ const DOUBLE_CLICK_SETTLE_MS = 500
 
 const REPLIES = [
   { reply: 'yes', Icon: ThumbsUp },
-  { reply: 'no', Icon: ThumbsDown }
+  { reply: 'no', Icon: ThumbsDown },
+  { reply: 'explain', Icon: CircleHelp }
 ] as const
 
 export type SelectionReply = (typeof REPLIES)[number]['reply']
@@ -42,14 +43,15 @@ export function SelectionAddToChatPopover({
   onSelectionSettled?: (root: HTMLElement) => void
   /** `button` is where the offer was clicked, for a surface that opens a menu from it. */
   onAdd: (text: string, button: DOMRect) => void
-  /** Offers one-click yes/no replies beside "Add to chat"; absent on surfaces that cannot send. */
+  /** Offers one-click quick replies beside "Add to chat"; absent on surfaces that cannot send. */
   onReply?: (text: string, reply: SelectionReply) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const addLabel = t('components.native-chat.addSelectionToChat', 'Add to chat')
   const replyLabels: Record<SelectionReply, string> = {
     yes: t('components.native-chat.replyYesToSelection', 'Reply yes'),
-    no: t('components.native-chat.replyNoToSelection', 'Reply no')
+    no: t('components.native-chat.replyNoToSelection', 'Reply no'),
+    explain: t('components.native-chat.replyExplainToSelection', 'Explain')
   }
   const [request, setRequest] = useState<QuoteRequest | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
