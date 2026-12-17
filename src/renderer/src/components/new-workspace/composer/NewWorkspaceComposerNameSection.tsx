@@ -29,6 +29,7 @@ type NewWorkspaceComposerNameSectionProps = Pick<
   | 'smartNameGitHubSourceContext'
   | 'smartNameJiraSourceContext'
   | 'selectedRepoRequiresConnection'
+  | 'projectLocked'
   | 'selectedRepoIsGit'
   | 'branchesEnabled'
   | 'repoBackedSourcesDisabled'
@@ -72,6 +73,7 @@ export function NewWorkspaceComposerNameSection({
   smartNameGitHubSourceContext,
   smartNameJiraSourceContext,
   selectedRepoRequiresConnection,
+  projectLocked = false,
   selectedRepoIsGit,
   branchesEnabled = true,
   repoBackedSourcesDisabled = false,
@@ -147,6 +149,7 @@ export function NewWorkspaceComposerNameSection({
         onClearSelectedSource={onClearSmartNameSelection}
         githubSourceContext={smartNameGitHubSourceContext}
         jiraSourceContext={smartNameJiraSourceContext}
+        opensFocused={projectLocked}
         disabled={selectedRepoRequiresConnection}
         disabledPlaceholder={t(
           'auto.components.NewWorkspaceComposerCard.connectProjectFirst',
