@@ -7,7 +7,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import { runWorktreeDelete } from './delete-worktree-flow'
+import { runWorktreeContextMenuDeleteIntent } from '../context-menu/worktree-context-menu-delete-intent'
 import { getDeleteStateForWorktreeHost } from './worktree-delete-state-host-match'
 
 type ActiveWorkspaceDeleteState = Pick<
@@ -68,9 +68,7 @@ export function deleteActiveWorkspaceFromShortcut(state: ActiveWorkspaceDeleteSt
   if (!worktree) {
     return false
   }
-  runWorktreeDelete(worktree.id, {
-    expectedInstanceId: worktree.instanceId,
-    ...(worktree.hostId ? { expectedHostId: worktree.hostId } : {})
-  })
+  const { id, instanceId, hostId } = worktree
+  runWorktreeContextMenuDeleteIntent({ kind: 'worktree', worktree: { id, instanceId, hostId } })
   return true
 }
