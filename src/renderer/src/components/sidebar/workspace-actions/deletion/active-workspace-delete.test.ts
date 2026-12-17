@@ -19,6 +19,8 @@ vi.mock('./worktree-delete-execution', () => ({
   runWorktreeDeletesInParallel: mocks.runWorktreeDeletesInParallel
 }))
 
+// Loaded up front: the shortcut's own lazy import can outlast waitFor on a cold cache.
+import './delete-worktree-flow'
 import { deleteActiveWorkspaceFromShortcut } from './active-workspace-delete'
 import { leaveStartPage, openStartPage } from '@/store/slices/ui/start-page-state'
 import type { AppState } from '@/store/types'
@@ -90,32 +92,38 @@ describe('workspace delete shortcut', () => {
     expect(dispatch(true)).toBe('consume')
   })
 
-  it('asks before deleting the active workspace when confirmation is on', () => {
+  it('asks before deleting the active workspace when confirmation is on', async () => {
     state.settings = { skipDeleteWorktreeConfirm: false }
     expect(deleteActiveWorkspaceFromShortcut(state)).toBe(true)
-    expect(mocks.runWorktreeDeletesInParallel).not.toHaveBeenCalled()
-    expect(openModal).toHaveBeenCalledWith(
-      'delete-worktree',
-      expect.objectContaining({ worktreeId: active.id })
+    await vi.waitFor(() =>
+      expect(openModal).toHaveBeenCalledWith(
+        'delete-worktree',
+        expect.objectContaining({ worktreeId: active.id })
+      )
     )
+    expect(mocks.runWorktreeDeletesInParallel).not.toHaveBeenCalled()
   })
 
-  it('asks before deleting a multi-repo task folder even when confirmation is off', () => {
+  it('asks before deleting a multi-repo task folder even when confirmation is off', async () => {
     state.worktreesByRepo = { [repo.id]: [{ ...active, taskFolderRoot: '/tasks/one' }] }
     expect(deleteActiveWorkspaceFromShortcut(state)).toBe(true)
+    await vi.waitFor(() =>
+      expect(openModal).toHaveBeenCalledWith('delete-worktree', expect.anything())
+    )
     expect(mocks.runWorktreeDeletesInParallel).not.toHaveBeenCalled()
-    expect(openModal).toHaveBeenCalledWith('delete-worktree', expect.anything())
   })
 
-  it('deletes the active workspace right away when confirmation is off', () => {
+  it('deletes the active workspace right away when confirmation is off', async () => {
     expect(deleteActiveWorkspaceFromShortcut(state)).toBe(true)
+    await vi.waitFor(() =>
+      expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledWith([
+        expect.objectContaining({ id: active.id })
+      ])
+    )
     expect(openModal).not.toHaveBeenCalled()
-    expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledWith([
-      expect.objectContaining({ id: active.id })
-    ])
   })
 
-  it('deletes a workspace on a paired server, keeping the server that owns it', () => {
+  it('deletes a workspace on a paired server, keeping the server that owns it', async () => {
     const onServer = {
       ...active,
       hostId: 'ssh:box' as const,
@@ -125,10 +133,12 @@ describe('workspace delete shortcut', () => {
     state.worktreesByRepo = { [repo.id]: [selected, onServer] }
     state.activeWorkspaceExecutionHostId = 'runtime:server'
     expect(deleteActiveWorkspaceFromShortcut(state)).toBe(true)
-    expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledWith([onServer])
+    await vi.waitFor(() =>
+      expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledWith([onServer])
+    )
   })
 
-  it('deletes nothing while the start page covers the active workspace', () => {
+  it('deletes nothing while the start page covers the active workspace', async () => {
     state.startPages = openStartPage(
       [],
       {},
@@ -146,7 +156,7 @@ describe('workspace delete shortcut', () => {
     // Left, the same chord deletes, so the page was what held it back.
     state.startPages = leaveStartPage(state.startPages)
     expect(deleteActiveWorkspaceFromShortcut(state)).toBe(true)
-    expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledTimes(1))
   })
 
   it('does nothing for the main worktree or while a modal is open', () => {
@@ -180,7 +190,7 @@ describe('workspace delete shortcut', () => {
     expect(mocks.runWorktreeDeletesInParallel).not.toHaveBeenCalled()
   })
 
-  it('ignores a folder project with the same id on another host', () => {
+  it('ignores a folder project with the same id on another host', async () => {
     const local = { ...active, hostId: 'local' as const }
     state.worktreesByRepo = { [repo.id]: [local] }
     state.repos = [
@@ -188,8 +198,10 @@ describe('workspace delete shortcut', () => {
       { ...repo, kind: 'folder', executionHostId: 'ssh:box' }
     ]
     expect(deleteActiveWorkspaceFromShortcut(state)).toBe(true)
-    expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledWith([
-      expect.objectContaining({ id: active.id })
-    ])
+    await vi.waitFor(() =>
+      expect(mocks.runWorktreeDeletesInParallel).toHaveBeenCalledWith([
+        expect.objectContaining({ id: active.id })
+      ])
+    )
   })
 })
