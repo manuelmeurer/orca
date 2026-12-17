@@ -289,6 +289,37 @@ describe('PendingNativeChatCreation file drops', () => {
     )
   })
 
+  it('brings Orca to the front only for a drop the chat takes', async () => {
+    const activateWindow = vi.fn()
+    vi.stubGlobal('api', {
+      fs: {
+        getPathForFile: () => '/Users/me/Desktop/shot.png',
+        prepareDroppedPaths: async ({ paths }: { paths: string[] }) => ({ paths, failures: [] })
+      },
+      ui: { activateWindow }
+    })
+    setEntry({ status: 'creating', phase: 'creating' })
+    const image = new File(['png'], 'shot.png', { type: 'image/png' })
+    const dispatch = (type: 'dragover' | 'drop'): void =>
+      act(() => {
+        screen.getByTestId('pending-composer').dispatchEvent(osFileDragEvent(type, image))
+      })
+
+    composerDrop.disabled = true
+    const { unmount } = render(<PendingNativeChatCreation creationId={CREATION_ID} />)
+    dispatch('drop')
+    expect(activateWindow).not.toHaveBeenCalled()
+    unmount()
+
+    composerDrop.disabled = false
+    render(<PendingNativeChatCreation creationId={CREATION_ID} />)
+    dispatch('dragover')
+    expect(activateWindow).not.toHaveBeenCalled()
+    dispatch('drop')
+    expect(activateWindow).toHaveBeenCalledOnce()
+    await waitFor(() => expect(composerDrop.deliver).toHaveBeenCalledOnce())
+  })
+
   it('refuses a drag while the composer is guarded', () => {
     composerDrop.disabled = true
     setEntry({ status: 'creating', phase: 'creating' })
