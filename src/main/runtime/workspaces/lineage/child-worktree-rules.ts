@@ -2,6 +2,7 @@ import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
+import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getRepoIdFromWorktreeId, splitWorktreeId } from '../../../../shared/worktree/id'
 import type { WorktreeLineage } from '../../../../shared/worktree/lineage-types'
@@ -207,7 +208,8 @@ export function otherRepoIdsBelow(store: ChildWorktreeRulesStore, target: HostTa
   return [...new Set(repoIds)].filter((repoId) => repoId !== ownRepoId)
 }
 
-/** Checks a create's resolved parent, guessed or explicit, before anything is created. */
+/** Checks a create's resolved parent, guessed or explicit, before anything is created. A folder
+ * create takes no parent, only the resolution's bot and orchestration provenance. */
 export function withAllowedCreateParent(
   store: ChildWorktreeRulesStore | null,
   resolution: WorktreeLineageResolution,
@@ -216,6 +218,7 @@ export function withAllowedCreateParent(
   if (
     store &&
     childRepo &&
+    !isFolderRepo(childRepo) &&
     resolution.kind === 'lineage' &&
     resolution.parent.type === 'worktree'
   ) {
