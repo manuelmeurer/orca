@@ -49,6 +49,8 @@ export type SmartWorkspaceNameFieldProps = {
   onPlainEnter?: () => void
   disabled?: boolean
   disabledPlaceholder?: string
+  /** Whether the surrounding dialog opens focused on this field. */
+  opensFocused?: boolean
   textOnly?: boolean
   branchesEnabled?: boolean
   repoBackedSourcesDisabled?: boolean
