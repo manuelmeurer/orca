@@ -5,6 +5,8 @@ import { useAppStore } from '@/store/index'
 import type { AgentCliUpdateHost } from '@/store/slices/runtime-host-updates/agent-cli-updates'
 import type * as cliDef from '../../../../../shared/agent-launch/installation/agent-cli-update'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
+import { CUSTOM_UPDATE_INSTRUCTIONS } from '../../../../../shared/custom-update-policy'
+import { getKnownNewerUpdate } from '../sidebar-feedback/feedback-update-prompt'
 import { SidebarUpdatePillGate } from './SidebarUpdatePillGate'
 import * as model from './sidebar-update-pill-model'
 
@@ -92,6 +94,16 @@ describe('SidebarUpdatePill', () => {
       READY,
       { localCliBusy: true }
     )
+  })
+
+  it('offers no update or restart action on a custom build', () => {
+    const manual = { manualUpdateInstructions: CUSTOM_UPDATE_INSTRUCTIONS }
+    for (const status of [AVAIL, READY]) {
+      chk({ label: 'Orca update', action: null, canDismiss: true }, { ...status, ...manual })
+      chk(null, { ...status, ...manual }, { dis: '1.5.0' })
+      expect(getKnownNewerUpdate({ ...status, ...manual })).toBeNull()
+      expect(getKnownNewerUpdate(status)).toBe(status)
+    }
   })
 
   it('never renders a sidebar banner for CLI updates or CLI failures', async () => {

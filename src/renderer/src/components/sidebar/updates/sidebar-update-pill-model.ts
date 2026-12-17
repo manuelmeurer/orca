@@ -28,6 +28,10 @@ export function classifyAppKind(s: UpdateStatus, dv: string | null, cyc: boolean
   if (s.state === 'downloading') {
     return s.automaticDownload ? null : ('dl' as const)
   }
+  // Only the custom installer can apply this update; Details opens the card with its instructions.
+  if (s.manualUpdateInstructions && (s.state === 'available' || s.state === 'downloaded')) {
+    return hide ? null : ('avail-man' as const)
+  }
   if (s.state === 'available') {
     return s.automaticDownload || hide
       ? null
