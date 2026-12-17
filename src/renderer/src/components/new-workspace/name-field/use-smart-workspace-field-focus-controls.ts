@@ -9,15 +9,20 @@ export function useSmartWorkspaceFieldFocusControls({
   props,
   state
 }: {
-  props: Pick<SmartWorkspaceNameFieldProps, 'selectedSource' | 'inputRef'> & { disabled: boolean }
+  props: Pick<SmartWorkspaceNameFieldProps, 'selectedSource' | 'inputRef' | 'opensFocused'> & {
+    disabled: boolean
+  }
   state: FieldState
 }) {
-  const { disabled, selectedSource, inputRef } = props
+  const { disabled, selectedSource, inputRef, opensFocused = true } = props
   const { mode, crossRepoPrompt } = state
   const [open, setOpen] = useState(false)
-  // The composer dialog opens focused on the name input, unless a source pill replaces it or a
-  // disconnected project leaves it disabled (focus() on a disabled input does nothing).
-  const nameInputFocusRing = useOpeningFocusRing(selectedSource === null && !disabled)
+  // The composer dialog opens focused on the project picker; only with a locked project on the name
+  // input, unless a source pill replaces it or a disconnected project leaves it disabled (focus()
+  // on a disabled input does nothing).
+  const nameInputFocusRing = useOpeningFocusRing(
+    opensFocused && selectedSource === null && !disabled
+  )
   const [emojiCommandValue, setEmojiCommandValue] = useState('')
   const [emojiCursor, setEmojiCursor] = useState<number | null>(null)
   const localInputRef = useRef<HTMLInputElement | null>(null)
