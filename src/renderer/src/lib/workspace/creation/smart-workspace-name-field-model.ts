@@ -65,6 +65,8 @@ export type SmartWorkspaceNameFieldProps = {
   githubItemType?: 'issue' | 'pr'
   /** Limits the title search that runs when no item has the typed number. */
   githubTitleType?: 'issue' | 'pr'
+  /** Whether the surrounding dialog opens focused on this field. */
+  opensFocused?: boolean
   textOnly?: boolean
   branchesEnabled?: boolean
   repoBackedSourcesDisabled?: boolean

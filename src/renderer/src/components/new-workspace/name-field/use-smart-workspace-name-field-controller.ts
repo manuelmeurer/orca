@@ -42,6 +42,7 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
     props: {
       selectedSource: props.selectedSource,
       inputRef: props.inputRef,
+      opensFocused: props.opensFocused,
       disabled: search.disabled,
       focusAfterPick: props.startPage && props.onPlainEnter
     },
