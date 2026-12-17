@@ -233,6 +233,9 @@ export const uiClipboardAndWindowControlsApi = {
     const listener = () => callback()
     return subscribeToIpc('system:resumed', listener)
   },
+  activateWindow: (): void => {
+    ipcRenderer.send('window:activate')
+  },
   minimize: (): void => {
     ipcRenderer.send('window:minimize')
   },
