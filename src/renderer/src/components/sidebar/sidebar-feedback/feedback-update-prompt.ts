@@ -7,8 +7,8 @@ type KnownNewerUpdate = Extract<UpdateStatus, { state: 'available' | 'downloadin
 
 /** A newer release the updater already found on the user's channel that Orca can install itself. */
 export function getKnownNewerUpdate(status: UpdateStatus): KnownNewerUpdate | null {
-  // Local and dedicated-repo builds are not ordinary releases.
-  if (status.source !== undefined) {
+  // Local and dedicated-repo builds are not ordinary releases; custom builds install outside Orca.
+  if (status.source !== undefined || status.manualUpdateInstructions) {
     return null
   }
   if (status.state === 'available') {
