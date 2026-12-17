@@ -60,6 +60,8 @@ export type SmartWorkspaceNameFieldProps = {
   findsSources?: boolean
   /** Hides the other type, also while results of a broader search are still held. */
   githubItemType?: 'issue' | 'pr'
+  /** Whether the surrounding dialog opens focused on this field. */
+  opensFocused?: boolean
   textOnly?: boolean
   branchesEnabled?: boolean
   repoBackedSourcesDisabled?: boolean
