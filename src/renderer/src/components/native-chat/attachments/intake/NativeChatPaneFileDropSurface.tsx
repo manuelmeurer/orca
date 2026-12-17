@@ -263,6 +263,8 @@ export function NativeChatPaneFileDropSurface({
       setPreparing((current) => [...current, destination])
       return destination
     },
+    // A drop from another app leaves that app active, so typing would still go there.
+    onAdmitted: () => window.api.ui.activateWindow(),
     // An accepted drop belongs to the composer captured at drop time, which settles or reports it even if this pane is gone.
     isDestinationLive: ({ destination }) => destination !== undefined,
     onDrop: async (prepared, { destination }) => {
