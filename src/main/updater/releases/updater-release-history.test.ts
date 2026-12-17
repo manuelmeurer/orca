@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { netFetchMock } = vi.hoisted(() => ({ netFetchMock: vi.fn() }))
+const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn() }))
 
-vi.mock('electron', () => ({ net: { fetch: netFetchMock } }))
+vi.mock('../../network/http-client', () => ({
+  getMainHttpClient: () => ({ fetch: fetchMock, proxySession: () => null })
+}))
 // No gh login: list anonymously so no subprocess is spawned.
 vi.mock('./updater-release-api-token', () => ({
   resolveReleaseApiToken: vi.fn().mockResolvedValue(null),
@@ -28,12 +30,12 @@ function jsonResponse(payload: unknown): Response {
 }
 
 beforeEach(() => {
-  netFetchMock.mockReset()
+  fetchMock.mockReset()
 })
 
 describe('fetchReleaseHistory', () => {
   it('lists stable releases after the installed build up to the update, newest first', async () => {
-    netFetchMock.mockResolvedValueOnce(
+    fetchMock.mockResolvedValueOnce(
       jsonResponse([
         release('v1.4.263'),
         release('v1.4.262-rc.1', { prerelease: true }),
@@ -70,7 +72,7 @@ describe('fetchReleaseHistory', () => {
 
   it('reads further pages until it reaches the installed build, capping the notes it returns', async () => {
     const firstPage = Array.from({ length: 100 }, (_, index) => release(`v1.5.${99 - index}`))
-    netFetchMock
+    fetchMock
       .mockResolvedValueOnce(jsonResponse(firstPage))
       .mockResolvedValueOnce(jsonResponse([release('v1.4.1'), release('v1.4.0')]))
 
@@ -87,7 +89,7 @@ describe('fetchReleaseHistory', () => {
       release('v1.3.9'),
       ...Array.from({ length: 99 }, (_, index) => release(`v1.0.${index}`))
     ]
-    netFetchMock
+    fetchMock
       .mockResolvedValueOnce(jsonResponse(firstPage))
       .mockResolvedValueOnce(jsonResponse([release('v1.4.2'), release('v1.4.1')]))
 
@@ -97,7 +99,7 @@ describe('fetchReleaseHistory', () => {
   })
 
   it('falls back when the list cannot be fetched, and retries on the next check', async () => {
-    netFetchMock
+    fetchMock
       .mockResolvedValueOnce(new Response('rate limited', { status: 403 }))
       .mockRejectedValueOnce(new Error('net::ERR_INTERNET_DISCONNECTED'))
       .mockResolvedValueOnce(jsonResponse([release('v1.3.11'), release('v1.3.10')]))
@@ -109,7 +111,7 @@ describe('fetchReleaseHistory', () => {
   })
 
   it('reuses the listed history for the same update', async () => {
-    netFetchMock
+    fetchMock
       .mockResolvedValueOnce(jsonResponse([release('v1.2.6'), release('v1.2.5')]))
       .mockRejectedValue(new Error('net::ERR_INTERNET_DISCONNECTED'))
 
