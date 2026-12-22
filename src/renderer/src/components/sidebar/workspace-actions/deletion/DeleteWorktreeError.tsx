@@ -1,6 +1,8 @@
 // @protected-copy
 import { DialogDisclosure, DialogError } from '@/components/ui/dialog-parts'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { summarizeArchiveHookFailure } from '../../../../../../shared/worktree/removal/archive-hook-failure-summary'
+import { WorktreeDeleteErrorText } from './WorktreeDeleteErrorText'
 import {
   classifyWorktreeForceDeleteReason,
   getLockedWorktreeRemovalReason,
@@ -94,6 +96,13 @@ export function DeleteWorktreeError({
   const sessionReason = isStructuredSessionForceDeleteReason(forceDeleteReason)
     ? forceDeleteReason
     : null
+  if (!sessionReason && summarizeArchiveHookFailure(authoritativeError)) {
+    return (
+      <div role="alert" className="min-w-0 pb-2 text-[13px] text-destructive">
+        <WorktreeDeleteErrorText error={authoritativeError} />
+      </div>
+    )
+  }
   const isSubmodule =
     !sessionReason &&
     (isSubmoduleWorktreeRemovalRefusal(authoritativeError) || forceDeleteReason === 'submodules')

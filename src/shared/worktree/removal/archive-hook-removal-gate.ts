@@ -85,6 +85,24 @@ export function isArchiveHookRemovalError(error: string): boolean {
   return error.includes(ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX)
 }
 
+/** Splits formatArchiveHookFailure's text, the only form that reaches the renderer. Null for other errors or wording. */
+export function parseArchiveHookFailure(
+  error: string
+): { exitCode: number | null; refusal: string; output: string } | null {
+  const start = error.indexOf(ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX)
+  const hintStart = error.indexOf(ARCHIVE_HOOK_OVERRIDE_HINT, start)
+  if (start === -1 || hintStart === -1) {
+    return null
+  }
+  const outputStart = hintStart + ARCHIVE_HOOK_OVERRIDE_HINT.length
+  const exited = / — exited (-?\d+)\.\s*$/.exec(error.slice(start, hintStart))
+  return {
+    exitCode: exited ? Number(exited[1]) : null,
+    refusal: error.slice(0, outputStart).trim(),
+    output: error.slice(outputStart).trim()
+  }
+}
+
 /** Shape both the local and the SSH archive runners answer with. */
 export type ArchiveHookRunResult = {
   success: boolean
