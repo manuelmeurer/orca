@@ -125,8 +125,14 @@ export const DIRTY_WORKTREE_REMOVAL_DETAIL = 'Worktree has uncommitted or untrac
 export const SUBMODULE_DIRTY_REMOVAL_DETAIL =
   'Worktree has uncommitted or untracked changes, and it contains submodules.'
 
+// Hosts before 1.4.324 name the nested worktree before an archive or lock refusal. The first refusal is the verdict.
+const NESTED_REFUSAL_LEAD = new RegExp(
+  `^Could not delete nested worktree [^\\n]*?: (?=${ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX}|${LOCKED_WORKTREE_REMOVAL_PREFIX.replace('.', '\\.')}|fatal: ${GIT_WORKTREE_LOCK_MESSAGE})`
+)
+
 // Hook output, status lines and paths can quote other refusals. Only the leading verdict selects recovery.
-export function worktreeRemovalDiagnostic(message: string): string {
+export function worktreeRemovalDiagnostic(error: string): string {
+  const message = error.replace(NESTED_REFUSAL_LEAD, '')
   if (message.startsWith(ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX)) {
     return ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX
   }

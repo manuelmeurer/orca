@@ -12,7 +12,12 @@ import type {
 } from './delete-worktree-dirty-change-counts'
 import type { AppState } from '@/store/types'
 import { getDeleteStateForWorktreeHost } from '@/store/slices/worktrees/teardown/worktree-delete-state-host-match'
-import { getWorktreeDeleteErrorToShow } from './worktree-delete-error-display'
+import {
+  getRawWorktreeDeleteError,
+  getWorktreeDeleteErrorToShow
+} from './worktree-delete-error-display'
+import { summarizeArchiveHookFailure } from '../../../../../../shared/worktree/removal/archive-hook-failure-summary'
+import { WorktreeDeleteErrorText } from './WorktreeDeleteErrorText'
 import {
   getExecutionHostLabel,
   parseExecutionHostId,
@@ -108,6 +113,7 @@ export function DeleteWorktreeTargetPreview({
             {worktrees.map((item, index) => {
               const itemDeleteState = getDeleteStateForWorktreeHost(item, deleteStateByWorktreeId)
               const itemDeleteError = getWorktreeDeleteErrorToShow(item, itemDeleteState, t)
+              const itemRawError = getRawWorktreeDeleteError(item, itemDeleteState)
               const labelIds = {
                 name: `${targetIdPrefix}-${index}-name`,
                 path: `${targetIdPrefix}-${index}-path`,
@@ -134,7 +140,11 @@ export function DeleteWorktreeTargetPreview({
                           {getTargetHostLabel(item, hostLabelById, t)}
                         </div>
                       ) : null}
-                      {itemDeleteError ? (
+                      {itemRawError && summarizeArchiveHookFailure(itemRawError) ? (
+                        <div className="mt-1 text-destructive">
+                          <WorktreeDeleteErrorText error={itemRawError} />
+                        </div>
+                      ) : itemDeleteError ? (
                         <DialogDisclosure
                           label={t('worktree.delete.errorDetails', 'Details')}
                           variant="code"

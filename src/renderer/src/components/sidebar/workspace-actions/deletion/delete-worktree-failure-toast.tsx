@@ -10,6 +10,7 @@ import {
 } from './delete-worktree-toast'
 import { isSameWorktreeInstance } from './worktree-delete-request'
 import { useTranslate } from '@/i18n/use-translate'
+import { WorktreeDeleteErrorText } from './WorktreeDeleteErrorText'
 import { WorktreeForceDeleteButton } from './WorktreeForceDeleteButton'
 import { isNestedWorktreeRemovalError } from '../../../../../../shared/worktree/removal/nested-removal'
 import {
@@ -141,7 +142,10 @@ function DeleteWorktreeFailureToastBody({
   return (
     <div className="flex w-full flex-col gap-3">
       {description ? (
-        <p className="text-sm leading-5 text-popover-foreground/80">{description}</p>
+        <div className="text-sm leading-5 text-popover-foreground/80">
+          {/* Keyed: this toast is reused for the workspace's next error. */}
+          <WorktreeDeleteErrorText key={description} error={description} toastId={toastId} />
+        </div>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
         {showViewChanges ? (

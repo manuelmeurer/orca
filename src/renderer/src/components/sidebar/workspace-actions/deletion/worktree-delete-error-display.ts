@@ -4,7 +4,10 @@ import {
   isSubmoduleWorktreeRemovalRefusal
 } from '../../../../../../shared/worktree/removal/removal'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import { summarizeArchiveHookFailure } from '../../../../../../shared/worktree/removal/archive-hook-failure-summary'
+import { getArchiveHookFailureHeadline } from './archive-hook-failure-copy'
 import { getSubmoduleRemovalRefusalCopy } from './delete-worktree-toast'
+import { translate } from '@/i18n/i18n'
 import type { Translate } from '../../../../i18n/use-translate'
 
 export function describeWorktreeDeleteError(
@@ -15,6 +18,14 @@ export function describeWorktreeDeleteError(
   // A stored session reason came from proof; submodule text in its path must not replace it.
   if (isStructuredSessionForceDeleteReason(storedReason)) {
     return error
+  }
+  const archiveFailure = summarizeArchiveHookFailure(error)
+  if (archiveFailure) {
+    return [
+      getArchiveHookFailureHeadline(archiveFailure, t ?? translate),
+      ...archiveFailure.highlights,
+      ...(archiveFailure.context ? [archiveFailure.context] : [])
+    ].join(' ')
   }
   return isSubmoduleWorktreeRemovalRefusal(error) ? getSubmoduleRemovalRefusalCopy(t) : error
 }
