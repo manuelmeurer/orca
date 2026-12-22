@@ -22,6 +22,7 @@ import {
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
 import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
+import { showWorktreeDeleteErrorToast } from './worktree-delete-error-toast'
 import { RemovalUnsavedFilesNotice } from './RemovalUnsavedFilesNotice'
 import { confirmUnsavedDiscard } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { useAppStore } from '@/store'
@@ -142,9 +143,9 @@ export function DeleteNestedWorktreesDialog({
     const failed = (description: string): void => {
       removalError = description
       setPlan(null)
-      toast.error(
+      showWorktreeDeleteErrorToast(
         t('auto.components.sidebar.delete.worktree.flow.ae57cbf6e4', 'Failed to delete workspace'),
-        { description }
+        description
       )
     }
     await runWithFinally(

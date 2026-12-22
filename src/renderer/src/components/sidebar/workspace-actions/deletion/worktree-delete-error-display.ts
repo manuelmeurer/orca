@@ -6,10 +6,13 @@ import {
   isUncheckedWorktreeRemovalRefusal
 } from '#shared/worktree/removal/removal'
 import type { Worktree } from '#shared/worktree/types'
+import { summarizeArchiveHookFailure } from '#shared/worktree/removal/archive-hook-failure-summary'
+import { getArchiveHookFailureHeadline } from './archive-hook-failure-copy'
 import {
   getSubmoduleRemovalRefusalCopy,
   getUncheckedRemovalRefusalCopy
 } from './delete-worktree-toast'
+import { translate } from '@/i18n/i18n'
 import type { Translate } from '../../../../i18n/use-translate'
 
 export function describeWorktreeDeleteError(
@@ -23,6 +26,14 @@ export function describeWorktreeDeleteError(
   }
   if (isUncheckedWorktreeRemovalRefusal(error)) {
     return getUncheckedRemovalRefusalCopy(t)
+  }
+  const archiveFailure = summarizeArchiveHookFailure(error)
+  if (archiveFailure) {
+    return [
+      getArchiveHookFailureHeadline(archiveFailure, t ?? translate),
+      ...archiveFailure.highlights,
+      ...(archiveFailure.context ? [archiveFailure.context] : [])
+    ].join(' ')
   }
   return isSubmoduleWorktreeRemovalRefusal(error)
     ? getSubmoduleRemovalRefusalCopy(t)
@@ -45,7 +56,7 @@ function storedReasonForShownError(
 }
 
 /** Prefer the host-listed raw delete error so stale renderer state cannot hide it in any view. */
-function getRawWorktreeDeleteError(
+export function getRawWorktreeDeleteError(
   row: Pick<Worktree, 'removalError'> | null | undefined,
   state: { isDeleting: boolean; error: string | null } | undefined
 ): string | null {

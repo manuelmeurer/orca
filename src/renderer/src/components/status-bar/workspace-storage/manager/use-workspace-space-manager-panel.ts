@@ -9,6 +9,7 @@ import { useAppStore } from '../../../../store/index'
 import { getWorktreeOnHostFromState } from '../../../../store/workspaces/selection/worktree-on-host-selector'
 import { runWorktreeBatchDelete } from '../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
 import { dismissDeleteWorktreeFailureToast } from '../../../sidebar/workspace-actions/deletion/delete-worktree-toast'
+import { showWorktreeDeleteErrorToast } from '../../../sidebar/workspace-actions/deletion/worktree-delete-error-toast'
 import { showWorkspaceListChangedToast } from '../../../sidebar/worktree-list/listing/stale-workspace-list-toast'
 import {
   isSameWorktreeCopy,
@@ -231,12 +232,12 @@ export function useWorkspaceSpaceManagerPanel() {
       )
         .then((result) => {
           if (!result.ok) {
-            toast.error(
+            showWorktreeDeleteErrorToast(
               translate(
                 'auto.components.status.bar.WorkspaceSpaceManagerPanel.2965415393',
                 'Force delete failed'
               ),
-              { description: result.error }
+              result.error
             )
             return
           }

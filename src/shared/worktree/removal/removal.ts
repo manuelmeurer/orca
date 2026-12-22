@@ -137,8 +137,14 @@ export function isUncheckedWorktreeRemovalRefusal(message: string): boolean {
   return worktreeRemovalDiagnostic(message).includes(UNCHECKED_REMOVAL_PREFIX)
 }
 
+// Hosts before 1.4.324 name the nested worktree before an archive or lock refusal. The first refusal is the verdict.
+const NESTED_REFUSAL_LEAD = new RegExp(
+  `^Could not delete nested worktree [^\\n]*?: (?=${ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX}|${LOCKED_WORKTREE_REMOVAL_PREFIX.replace('.', '\\.')}|fatal: ${GIT_WORKTREE_LOCK_MESSAGE})`
+)
+
 // Hook output, status lines and paths can quote other refusals. Only the leading verdict selects recovery.
-export function worktreeRemovalDiagnostic(message: string): string {
+export function worktreeRemovalDiagnostic(error: string): string {
+  const message = error.replace(NESTED_REFUSAL_LEAD, '')
   if (message.startsWith(PARTIAL_WORKTREE_REMOVAL_WARNING)) {
     return PARTIAL_WORKTREE_REMOVAL_WARNING
   }
