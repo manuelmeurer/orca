@@ -1,5 +1,6 @@
 import React, { memo, useMemo, useState } from 'react'
 import { Check, Loader2 } from 'lucide-react'
+import { WorktreeDeleteErrorText } from '@/components/sidebar/workspace-actions/deletion/WorktreeDeleteErrorText'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Progress } from '@/components/ui/progress'
@@ -217,9 +218,7 @@ const RunRow = memo(function RunRow({
         detail={
           status === 'failed' ? (
             <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-destructive">
-              {failure?.message ? (
-                <span className="min-w-0 break-words">{failure.message}</span>
-              ) : null}
+              {failure?.message ? <WorktreeDeleteErrorText error={failure.message} /> : null}
               {failure?.canDeleteAnyway ? (
                 <WorkspaceCleanupRetryButton candidate={row.candidate} onConfirm={onDeleteAnyway} />
               ) : null}

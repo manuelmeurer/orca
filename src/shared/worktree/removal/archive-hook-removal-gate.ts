@@ -85,6 +85,37 @@ export function isArchiveHookRemovalError(error: string): boolean {
   return error.includes(ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX)
 }
 
+// What a nested delete appends to the refusal (nested-worktree-removal-plan.ts), on the output's last line.
+const NESTED_REMOVAL_CONTEXT =
+  /(?:^| )((?:Could not delete nested worktree |Branches kept after (?:earlier|nested) deletions: )[^\n]*\.)$/
+
+export type ParsedArchiveHookFailure = {
+  exitCode: number | null
+  refusal: string
+  output: string
+  /** The nested worktree that failed and the branches already kept; null for a plain delete. */
+  context: string | null
+}
+
+/** Splits formatArchiveHookFailure's text, the only form that reaches the renderer. Null for unknown wording; check that the error is a refusal first. */
+export function parseArchiveHookFailure(error: string): ParsedArchiveHookFailure | null {
+  const start = error.indexOf(ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX)
+  const hintStart = error.indexOf(ARCHIVE_HOOK_OVERRIDE_HINT, start)
+  if (start === -1 || hintStart === -1) {
+    return null
+  }
+  const outputStart = hintStart + ARCHIVE_HOOK_OVERRIDE_HINT.length
+  const exited = / — exited (-?\d+)\.\s*$/.exec(error.slice(start, hintStart))
+  const rest = error.slice(outputStart).trim()
+  const nested = NESTED_REMOVAL_CONTEXT.exec(rest)
+  return {
+    exitCode: exited ? Number(exited[1]) : null,
+    refusal: error.slice(0, outputStart).trim(),
+    output: nested ? rest.slice(0, nested.index).trimEnd() : rest,
+    context: nested ? nested[1] : null
+  }
+}
+
 /** Shape both the local and the SSH archive runners answer with. */
 export type ArchiveHookRunResult = {
   success: boolean
