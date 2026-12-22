@@ -8,6 +8,7 @@ import {
 import { errorMessage } from '../../../../../../shared/errors/error-message'
 import type { RemoveWorktreeOptions } from '@/store/slices/worktrees/teardown/worktree-removal-options'
 import type { RendererRemoveWorktreeResult } from '@/store/slices/worktrees/teardown/renderer-remove-worktree-result'
+import { showWorktreeDeleteErrorToast } from './worktree-delete-error-toast'
 import { showWorkspaceListChangedToast } from '../../worktree-list/listing/stale-workspace-list-toast'
 import type { ConfirmedUnsavedDiscards } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { leaveActiveWorktreeBeingDeleted } from '@/lib/workspace/activation/active-worktree-removal-successor'
@@ -43,14 +44,12 @@ export function runDialogForceDelete(args: {
   deletePromise
     .then((result) => {
       if (!result.ok) {
-        toast.error(
+        showWorktreeDeleteErrorToast(
           translate(
             'auto.components.sidebar.DeleteWorktreeDialog.42e610d6cf',
             'Force delete failed'
           ),
-          {
-            description: result.error
-          }
+          result.error
         )
         return
       }

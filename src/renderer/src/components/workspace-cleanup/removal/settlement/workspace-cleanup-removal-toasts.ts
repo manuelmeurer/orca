@@ -13,6 +13,8 @@ import {
   isLockedWorktreeRemovalError
 } from '../../../../../../shared/worktree/removal/removal'
 import { isNestedWorktreeRemovalError } from '../../../../../../shared/worktree/removal/nested-removal'
+import { summarizeArchiveHookFailure } from '../../../../../../shared/worktree/removal/archive-hook-failure-summary'
+import { getArchiveHookFailureHeadline } from '../../../sidebar/workspace-actions/deletion/archive-hook-failure-copy'
 import { showPreservedBranchBatchToast } from '../../../sidebar/workspace-actions/deletion/preserved-branch-batch-toast'
 import { getWorkspaceCleanupFailureIdentity } from '../run/workspace-cleanup-run-reporter'
 import {
@@ -199,7 +201,10 @@ function formatFailureRow(
         : undefined
   const cleanedRaw = rawSource !== undefined ? stripAnsiEscapeSequences(rawSource).trim() : ''
   const reasonCode = classifyFailureReasonCode(failure, cleanedRaw)
-  const shortReason = getShortFailureReason(reasonCode)
+  const archiveFailure = summarizeArchiveHookFailure(cleanedRaw)
+  const shortReason = archiveFailure
+    ? getArchiveHookFailureHeadline(archiveFailure, translate)
+    : getShortFailureReason(reasonCode)
   const rawDetail = cleanedRaw && cleanedRaw !== shortReason ? cleanedRaw : undefined
 
   return {

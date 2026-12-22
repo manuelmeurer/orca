@@ -1,5 +1,6 @@
 import React from 'react'
 import { Loader2 } from 'lucide-react'
+import { WorktreeDeleteErrorText } from '@/components/sidebar/workspace-actions/deletion/WorktreeDeleteErrorText'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -139,7 +140,7 @@ export const CandidateRow = React.memo(function CandidateRow({
         </div>
       ) : failure ? (
         <div className="flex min-h-5 items-center gap-1.5 px-2 pb-1 pl-8.5 text-xs text-destructive">
-          <span className="min-w-0 break-words">{failure.message}</span>
+          <WorktreeDeleteErrorText error={failure.message} />
           {failure.canDeleteAnyway ? (
             <WorkspaceCleanupRetryButton candidate={candidate} onConfirm={onDeleteAnyway} />
           ) : null}

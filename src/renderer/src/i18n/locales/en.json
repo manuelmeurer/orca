@@ -29007,6 +29007,11 @@
       "singleTitle": "Delete {{name}}?",
       "forceExplanation": "Git couldn't delete it because it has uncommitted changes.",
       "errorDetails": "Details",
+      "copyErrorDetails": "Copy details",
+      "archiveFailed": {
+        "exited": "The archive script failed (exit {{exitCode}}), so the workspace wasn't deleted.",
+        "unconfirmed": "The archive script never reported that it finished, so the workspace wasn't deleted."
+      },
       "changesIncomplete": "Some changes couldn’t be fully checked.",
       "workspacesToReview": "Workspaces to review",
       "showDetails": "Show details",

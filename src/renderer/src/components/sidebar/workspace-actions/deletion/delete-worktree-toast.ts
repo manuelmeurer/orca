@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { isArchiveHookRemovalError } from '../../../../../../shared/worktree/removal/archive-hook-removal-gate'
 import {
   isLockedWorktreeRemovalError,
   isProvenLivePtyRemovalError,
@@ -64,7 +65,8 @@ export function getDeleteWorktreeToastCopy(
     }
   }
 
-  if (isLockedWorktreeRemovalError(error)) {
+  // Archive output may quote Git's lock text; its own refusal is the whole diagnosis.
+  if (!isArchiveHookRemovalError(error) && isLockedWorktreeRemovalError(error)) {
     return {
       title: translate(
         'auto.components.sidebar.delete.worktree.toast.1d0fa5c0a5',
