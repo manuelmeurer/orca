@@ -89,32 +89,24 @@ function selectReply(): void {
 }
 
 // Send reads the draft the composer last rendered, so the quote must render before the reply is sent.
-it('sends the selection quoted below the draft, with yes under it, as Enter would', async () => {
-  const structured = transport()
-  const draftScopeKey = 'tab-quick:structured'
-  writeNativeChatDraftCache(draftScopeKey, 'a draft reply')
-  render(<Chat structured={structured} draftScopeKey={draftScopeKey} />, {
-    wrapper: TooltipProvider
-  })
-  selectReply()
-  const yes = await screen.findByLabelText('Reply yes')
-  await act(async () => {
-    fireEvent.click(yes)
-  })
-  expect(structured.send).toHaveBeenCalledWith('a draft reply\n\n> Ship it?\n\nyes', [])
-})
-
-it('sends the selection quoted below the draft, with explain under it, as Enter would', async () => {
-  const structured = transport()
-  const draftScopeKey = 'tab-quick:structured-explain'
-  writeNativeChatDraftCache(draftScopeKey, 'a draft reply')
-  render(<Chat structured={structured} draftScopeKey={draftScopeKey} />, {
-    wrapper: TooltipProvider
-  })
-  selectReply()
-  const explain = await screen.findByLabelText('Explain')
-  await act(async () => {
-    fireEvent.click(explain)
-  })
-  expect(structured.send).toHaveBeenCalledWith('a draft reply\n\n> Ship it?\n\nexplain', [])
-})
+it.each([
+  { label: 'Reply yes', reply: 'yes' },
+  { label: 'Explain', reply: 'explain' },
+  { label: 'Fix', reply: 'fix' }
+])(
+  'sends the selection quoted below the draft, with $reply under it, as Enter would',
+  async ({ label, reply }) => {
+    const structured = transport()
+    const draftScopeKey = `tab-quick:structured-${reply}`
+    writeNativeChatDraftCache(draftScopeKey, 'a draft reply')
+    render(<Chat structured={structured} draftScopeKey={draftScopeKey} />, {
+      wrapper: TooltipProvider
+    })
+    selectReply()
+    const button = await screen.findByLabelText(label)
+    await act(async () => {
+      fireEvent.click(button)
+    })
+    expect(structured.send).toHaveBeenCalledWith(`a draft reply\n\n> Ship it?\n\n${reply}`, [])
+  }
+)
