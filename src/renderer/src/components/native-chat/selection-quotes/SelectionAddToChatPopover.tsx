@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { CircleHelp, Quote, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { CircleHelp, Quote, ThumbsDown, ThumbsUp, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -15,7 +15,8 @@ const DOUBLE_CLICK_SETTLE_MS = 500
 const REPLIES = [
   { reply: 'yes', Icon: ThumbsUp },
   { reply: 'no', Icon: ThumbsDown },
-  { reply: 'explain', Icon: CircleHelp }
+  { reply: 'explain', Icon: CircleHelp },
+  { reply: 'fix', Icon: Wrench }
 ] as const
 
 export type SelectionReply = (typeof REPLIES)[number]['reply']
@@ -51,7 +52,8 @@ export function SelectionAddToChatPopover({
   const replyLabels: Record<SelectionReply, string> = {
     yes: t('components.native-chat.replyYesToSelection', 'Reply yes'),
     no: t('components.native-chat.replyNoToSelection', 'Reply no'),
-    explain: t('components.native-chat.replyExplainToSelection', 'Explain')
+    explain: t('components.native-chat.replyExplainToSelection', 'Explain'),
+    fix: t('components.native-chat.replyFixToSelection', 'Fix')
   }
   const [request, setRequest] = useState<QuoteRequest | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
