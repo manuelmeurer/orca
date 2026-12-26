@@ -24394,6 +24394,7 @@
       "replyYesToSelection": "Reply yes",
       "replyNoToSelection": "Reply no",
       "replyExplainToSelection": "Explain",
+      "replyFixToSelection": "Fix",
       "messageNotSent": "Message not sent",
       "userMessage": {
         "showFull": "Show full message",
