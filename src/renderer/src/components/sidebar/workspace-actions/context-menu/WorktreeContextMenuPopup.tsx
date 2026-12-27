@@ -104,8 +104,8 @@ export function WorktreeContextMenuPopup({
   // The folder that older threads share holds several of them, so only a thread of its own is deleted.
   const deletable = !isThreadHome || threadDeleteCount > 0
   useWorktreeContextMenuDeleteShortcut({
-    enabled:
-      menuOpen &&
+    menuOpen,
+    canDelete:
       !openedFromAgentRow &&
       !markerMenu &&
       deletable &&
