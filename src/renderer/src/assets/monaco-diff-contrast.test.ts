@@ -148,6 +148,14 @@ describe('Monaco diff contrast', () => {
     )
   })
 
+  it('shows no bar on the empty side of a wholly new or deleted file', () => {
+    expect(
+      rule(
+        /\.orca-diff-whole-file-added \.monaco-diff-editor \.line-delete,\s*\.orca-diff-whole-file-deleted \.monaco-diff-editor \.line-insert/
+      )
+    ).toMatch(/box-shadow:\s*none/)
+  })
+
   it('dims inline deleted lines', () => {
     expect(rule(/\.monaco-diff-editor \.view-lines\.line-delete \.view-line/)).toMatch(
       /opacity:\s*0\.6/

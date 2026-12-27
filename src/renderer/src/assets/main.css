@@ -5294,6 +5294,12 @@ html:not([data-monaco-theme-diff-removed]) .monaco-diff-editor .monaco-editor {
   box-shadow: inset 3px 0 0 var(--diff-removed);
 }
 
+/* Why: the empty side of a new or deleted file has one blank line that is not a real change. */
+.orca-diff-whole-file-added .monaco-diff-editor .line-delete,
+.orca-diff-whole-file-deleted .monaco-diff-editor .line-insert {
+  box-shadow: none;
+}
+
 /* Why: inline deleted lines compete with the new code at full brightness. */
 .monaco-diff-editor .view-lines.line-delete .view-line {
   opacity: 0.6;
