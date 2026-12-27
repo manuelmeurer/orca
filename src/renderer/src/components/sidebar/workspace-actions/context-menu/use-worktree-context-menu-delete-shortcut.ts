@@ -17,7 +17,7 @@ function isImeCompositionEvent(event: KeyboardEvent): boolean {
 
 let openMenuDelete: (() => void) | null = null
 
-/** Main intercepts the chord globally; an open workspace menu deletes its own row instead. */
+/** Main intercepts the chord globally; an open workspace menu claims it for its own row, deletable or not. */
 export function claimWorktreeContextMenuDeleteShortcut(): boolean {
   if (!openMenuDelete) {
     return false
@@ -35,22 +35,23 @@ export function shouldShowWorktreeContextMenuDeleteShortcut(args: {
 }
 
 export function useWorktreeContextMenuDeleteShortcut(args: {
-  enabled: boolean
+  menuOpen: boolean
+  canDelete: boolean
   onDelete: () => void
 }): void {
-  const { enabled, onDelete } = args
+  const { menuOpen, canDelete, onDelete } = args
   const onDeleteRef = useRef(onDelete)
   useLayoutEffect(() => {
     onDeleteRef.current = onDelete
   })
 
   useEffect(() => {
-    if (!enabled) {
+    if (!menuOpen) {
       return
     }
     let dispatched = false
     const dispatchDelete = (): void => {
-      if (dispatched) {
+      if (!canDelete || dispatched) {
         return
       }
       dispatched = true
@@ -129,5 +130,5 @@ export function useWorktreeContextMenuDeleteShortcut(args: {
       window.removeEventListener('blur', reset)
       reset()
     }
-  }, [enabled])
+  }, [menuOpen, canDelete])
 }

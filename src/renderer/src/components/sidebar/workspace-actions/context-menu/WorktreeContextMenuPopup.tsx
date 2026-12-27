@@ -98,8 +98,8 @@ export function WorktreeContextMenuPopup({
   const t = useTranslate()
   const markerMenu = windowMarker && !isMultiContext
   useWorktreeContextMenuDeleteShortcut({
-    enabled:
-      menuOpen &&
+    menuOpen,
+    canDelete:
       !openedFromAgentRow &&
       !markerMenu &&
       !contextDeletePending &&
