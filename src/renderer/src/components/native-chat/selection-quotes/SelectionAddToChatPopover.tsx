@@ -178,7 +178,7 @@ export function SelectionAddToChatPopover({
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon-sm"
                   aria-label={addLabel}
                   onClick={(event) => {
                     // Taken or not (the composer may have locked since), the offer is spent.
@@ -199,7 +199,7 @@ export function SelectionAddToChatPopover({
                     <TooltipTrigger asChild>
                       <Button
                         variant="ghost"
-                        size="icon-xs"
+                        size="icon-sm"
                         aria-label={replyLabels[reply]}
                         onClick={() => {
                           flushSync(() => setRequest(null))
