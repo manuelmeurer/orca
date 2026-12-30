@@ -59,7 +59,7 @@ import { useNativeChatEndStanding } from './viewport/history/use-native-chat-end
 import { NativeChatLatestLoadingLine } from './viewport/history/NativeChatLatestLoadingLine'
 import { useNativeChatLatestWait } from './viewport/history/use-native-chat-latest-wait'
 import { useNativeChatMessageRail } from './viewport/rail/use-native-chat-message-rail'
-import { NativeChatMessageRail } from './viewport/rail/NativeChatMessageRail'
+import { NativeChatMessageRail } from './viewport/rail/NativeChatMessageListRail'
 import {
   useNativeChatNavigation,
   useNativeChatNavigationRequest

@@ -108,6 +108,8 @@ export function useWindowedCommandVirtualizer({
     virtualItems,
     viewportHeight: virtualizer.scrollRect?.height ?? 0,
     totalSize,
+    /** Ref for rows whose height varies; they also need `data-index`. */
+    measureElement: virtualizer.measureElement,
     scrollToIndex: virtualizer.scrollToIndex,
     scrollToOffset: virtualizer.scrollToOffset
   }
