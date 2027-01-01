@@ -35,7 +35,8 @@ export function toggleQuickCommandsMenuFromShortcut(): void {
 
 /** An open workspace menu deletes its own row; otherwise the workspace in the main area goes. */
 export function deleteCurrentWorkspaceFromShortcut(): void {
-  if (!claimWorktreeContextMenuDeleteShortcut()) {
+  // Why: main already consumed the key, so a dialog can't claim it; don't delete the workspace behind it.
+  if (!claimWorktreeContextMenuDeleteShortcut() && !isModalBackdropShown()) {
     deleteActiveWorkspaceFromShortcut(useAppStore.getState())
   }
 }
