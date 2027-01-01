@@ -1,10 +1,6 @@
 import { app } from 'electron'
 import { prestageBunAotRuntimeForUpdate } from '../../bun-runtime/bun-aot-runtime-lifecycle'
-import type {
-  ChangelogData,
-  UpdateCheckOptions,
-  UpdateStatus
-} from '#shared/updater/update-status-types'
+import type { UpdateCheckOptions, UpdateStatus } from '#shared/updater/update-status-types'
 import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import type { UpdateCheckSchedule } from '../checks/update-check-schedule'
@@ -23,6 +19,7 @@ import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import type { AvailableUpdate } from './available-update'
 import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-session'
 import { isMeteredNetwork, MeteredDownloadGate } from './metered-network'
+import { OfferedReleaseNotes } from './offered-release-notes'
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateStatusPublisher } from './update-status-publisher'
 import type { UpdaterSettings } from './updater-settings'
@@ -44,7 +41,7 @@ export class UpdateDownloads {
   private checkingLinuxInstallabilityGeneration: number | null = null
   private nextAttemptId = 0
   private failedAutomaticAttempt: { version: string; count: number } | null = null
-  private offeredChangelog: { version: string; changelog: ChangelogData | null } | null = null
+  readonly offeredNotes = new OfferedReleaseNotes()
   private activeDownload: ActiveDownload | null = null
   private activeNativeDownload: ActiveDownload | null = null
   private pendingRetry: ActiveDownload | null = null
@@ -84,7 +81,7 @@ export class UpdateDownloads {
         return
       }
       required = teamRules.requires(offer.version)
-      this.offeredChangelog = { version: offer.version, changelog: offer.changelog }
+      this.offeredNotes.record(offer)
       quitTimeInstall.applyToOffer(required)
     }
     const isAvail = offer.state === 'available'
@@ -191,7 +188,7 @@ export class UpdateDownloads {
     this.checkingLinuxInstallabilityGeneration = null
     this.failedAutomaticAttempt = null
     this.metered.clear()
-    this.offeredChangelog = null
+    this.offeredNotes.clear()
   }
 
   downloadOfferAutomatically(options?: { recheckMetered?: boolean }): void {
@@ -317,12 +314,11 @@ export class UpdateDownloads {
       // Keep the offer suppressed only while another automatic download attempt remains eligible.
       available.clearAutomaticDownload()
       available.endDownload()
-      const changelog =
-        this.offeredChangelog?.version === attempt.version ? this.offeredChangelog.changelog : null
+      const notes = this.offeredNotes.notesFor(attempt.version)
       const extra = this.canDownloadAutomatically(attempt.version)
         ? { automaticDownload: true }
         : {}
-      status.send({ state: 'available', version: attempt.version, changelog, ...extra })
+      status.send({ state: 'available', version: attempt.version, ...notes, ...extra })
       return
     }
     available.endDownload()

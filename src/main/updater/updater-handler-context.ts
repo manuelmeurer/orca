@@ -1,4 +1,4 @@
-import type { UpdateStatus } from '#shared/updater/update-status-types'
+import type { UpdateReleaseHistory, UpdateStatus } from '#shared/updater/update-status-types'
 import type { UpdaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { ElectronAutoUpdater } from './electron-updater-loader'
 import type { UpdaterCollaborators } from './updater-collaborators'
@@ -57,6 +57,7 @@ export type UpdaterHandlerContext = {
     status: UpdateStatus,
     options: { eligible: boolean; backgroundCheck: boolean }
   ) => void
+  attachReleaseHistory: (version: string, releaseHistory: UpdateReleaseHistory) => void
   scheduleAutomaticUpdateCheck: (delayMs: number) => void
   shouldSuppressMissingManifestPrereleaseFallbackEvent: (message: string, error: unknown) => boolean
   suppressMissingManifestPrereleaseFallbackPromiseFailure: (message: string) => void
@@ -136,6 +137,8 @@ export function createUpdaterHandlerContext(
       downloads.publishDownloadProgress(version, percent, transferred),
     handleDownloadErrorEvent: (error) => downloads.handleDownloadErrorEvent(error),
     publishUpdateOffer: (offer, options) => downloads.publishOffer(offer, options),
+    attachReleaseHistory: (version, releaseHistory) =>
+      downloads.offeredNotes.attachHistory(version, releaseHistory, { check, status }),
     scheduleAutomaticUpdateCheck: (delayMs) => schedule.scheduleIn(delayMs),
     shouldSuppressMissingManifestPrereleaseFallbackEvent: (message, error) =>
       prereleaseFallback.consumeSuppressedEvent(message, error),

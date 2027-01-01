@@ -66,6 +66,7 @@ export function registerAutoUpdaterHandlers({
   publishDownloadProgress,
   handleDownloadErrorEvent,
   publishUpdateOffer,
+  attachReleaseHistory,
   scheduleAutomaticUpdateCheck,
   shouldSuppressMissingManifestPrereleaseFallbackEvent,
   suppressMissingManifestPrereleaseFallbackPromiseFailure,
@@ -202,15 +203,8 @@ export function registerAutoUpdaterHandlers({
           }
         )
         void releaseHistory?.then((history) => {
-          const status = getCurrentStatus()
-          // Attach only while this offer is still shown and no newer check could be cut short.
-          if (
-            history &&
-            status.state === 'available' &&
-            status.version === info.version &&
-            getActiveUpdateCheckEventAttemptId() === null
-          ) {
-            sendStatus({ ...status, releaseHistory: history })
+          if (history) {
+            attachReleaseHistory(info.version, history)
           }
         })
       } finally {

@@ -54,6 +54,22 @@ export const available = about({
   changelog: null
 })
 export const availableNarrow = narrow(available)
+export const availableWithReleaseHistory = about({
+  state: 'available',
+  version: NEXT,
+  changelog: null,
+  releaseHistory: {
+    installedVersion: '1.4.276',
+    newerReleaseCount: 2,
+    releases: [NEXT, '1.4.279'].map((version) => ({
+      version,
+      publishedAt: '2026-11-18T11:02:11Z',
+      notes: '## Faster chat switching\n\n- **Line history:** see who changed a line and when.',
+      releaseUrl: `https://example.test/release/${version}`
+    }))
+  }
+})
+export const availableWithReleaseHistoryNarrow = narrow(availableWithReleaseHistory)
 export const downloading = about({ state: 'downloading', version: NEXT, percent: 42 })
 export const downloadingNarrow = narrow(downloading)
 export const ready = about({ state: 'downloaded', version: NEXT })

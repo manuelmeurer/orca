@@ -3,10 +3,7 @@ import {
   MAIN_RELEASE_REPO,
   normalizeTagToVersion
 } from '#shared/updater/release-channel'
-import type {
-  UpdateReleaseHistory,
-  UpdateReleaseNote
-} from '#shared/updater/update-status-types'
+import type { UpdateReleaseHistory, UpdateReleaseNote } from '#shared/updater/update-status-types'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { fetchReleaseListPage } from './updater-release-builds'
 

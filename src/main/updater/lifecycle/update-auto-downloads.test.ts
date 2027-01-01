@@ -141,6 +141,16 @@ it('handles background completion, macOS Squirrel errors, retries, and manual/no
   await ((mode = 'auto'), make(fail, mOpt), step())
   eq([st(), ((mode = 'notify'), rev(), st())], [autoAvail(), avail()])
 })
+it('keeps release history that lands mid-download for the offer shown after a failure', async () => {
+  const release = { version: '1.6.0', publishedAt: null, notes: 'Notes', releaseUrl: u0 }
+  const releaseHistory = { installedVersion: '1.5.0', releases: [release], newerReleaseCount: 1 }
+  makeDefer(never)
+  await step()
+  u!.downloads.offeredNotes.attachHistory('1.6.0', releaseHistory, u!)
+  eq(st().state, 'downloading')
+  await drop('network reset')
+  eq(st(), { ...autoAvail(), releaseHistory })
+})
 it('enforces stall watchdog on duplicate/late progress and resets on differential-to-full fallback', async () => {
   const [stalled, m4] = [bgOut('failed', 'download_stalled'), STALL - 60_000]
   makeDefer(never)
